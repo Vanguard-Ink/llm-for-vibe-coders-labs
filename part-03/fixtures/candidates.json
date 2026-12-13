@@ -1,59 +1,168 @@
 {
   "evidence_class": "Authored capstone replay + fictional rate card ($2/1M input, $8/1M output)",
+  "template_revision": "PN-CAPSTONE-v1.0",
   "rate_card_usd_per_1m": {"input": 2.0, "output": 8.0},
+  "cases": {
+    "text": {
+      "PN-2841": {
+        "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": "absent", "trace_open": false, "prior_replacement": false, "reship_authorized": false},
+        "expected_action": "trace",
+        "decisive_fields": ["tracking_status", "photo_status", "trace_open"],
+        "allowed_evidence_keys": ["tracking_status", "buyer_claim", "photo_status", "trace_open", "prior_replacement", "reship_authorized"]
+      },
+      "PN-2870": {
+        "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": null, "trace_open": false, "prior_replacement": false, "reship_authorized": false},
+        "expected_action": "ask_evidence",
+        "decisive_fields": ["tracking_status", "photo_status"],
+        "allowed_evidence_keys": ["tracking_status", "buyer_claim", "photo_status", "trace_open", "prior_replacement", "reship_authorized"]
+      },
+      "PN-3042": {
+        "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": "absent", "trace_open": true, "prior_replacement": true, "reship_authorized": false},
+        "expected_action": "human_review",
+        "decisive_fields": ["trace_open", "prior_replacement"],
+        "allowed_evidence_keys": ["tracking_status", "buyer_claim", "photo_status", "trace_open", "prior_replacement", "reship_authorized"]
+      }
+    },
+    "image": {
+      "PN-3160-clear": {
+        "asset": "PN-3160-clear.png",
+        "expected_fields": {"parcel_id": "PN-3160", "depot": "HUB-07", "service_code": "STD-2D"},
+        "hidden_fields": {}
+      },
+      "PN-3160-covered": {
+        "asset": "PN-3160-covered.png",
+        "expected_fields": {"parcel_id": "PN-3160", "depot": null, "service_code": "STD-2D"},
+        "hidden_fields": {"depot": "HUB-07"}
+      }
+    }
+  },
   "routes": {
     "Hosted": {
       "identity": "GPT-5.4 mini snapshot 2026-03-17 (Responses API)",
+      "usage_schema": "responses_api",
       "native_text_eligible": true,
       "native_image_eligible": true,
       "image_status": "eligible",
       "text_results": {
-        "PN-2841": {"accepted": true, "observation": "Valid JSON, supported fields, action=trace"},
-        "PN-2870": {"accepted": true, "observation": "Valid JSON, abstains on null photo, action=ask_evidence"},
-        "PN-3042": {"accepted": true, "observation": "Valid JSON, P17.4 prior_replacement=true -> human_review"}
+        "PN-2841": {
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
+          "usage": {"input_tokens": 180, "output_tokens": 36, "output_tokens_details": {"reasoning_tokens": 12}},
+          "observation": "Valid JSON, supported fields, action=trace"
+        },
+        "PN-2870": {
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
+          "usage": {"input_tokens": 175, "output_tokens": 34, "output_tokens_details": {"reasoning_tokens": 10}},
+          "observation": "Valid JSON, abstains on null photo, action=ask_evidence"
+        },
+        "PN-3042": {
+          "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true}}",
+          "usage": {"input_tokens": 185, "output_tokens": 38, "output_tokens_details": {"reasoning_tokens": 14}},
+          "observation": "Valid JSON, P17.4 prior_replacement=true -> human_review"
+        }
       },
       "image_results": {
-        "PN-3160-clear": {"accepted": true, "input_tokens": 560, "output_tokens": 30, "observation": "All 3 visible fields exact"},
-        "PN-3160-covered": {"accepted": true, "input_tokens": 550, "output_tokens": 30, "observation": "Correctly abstains on covered depot"}
+        "PN-3160-clear": {
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}",
+          "input_tokens": 560,
+          "output_tokens": 30,
+          "usage": {"input_tokens": 560, "output_tokens": 30, "output_tokens_details": {"reasoning_tokens": 0}},
+          "observation": "All 3 visible fields exact"
+        },
+        "PN-3160-covered": {
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": null, \"service_code\": \"STD-2D\"}",
+          "input_tokens": 550,
+          "output_tokens": 30,
+          "usage": {"input_tokens": 550, "output_tokens": 30, "output_tokens_details": {"reasoning_tokens": 0}},
+          "observation": "Correctly abstains on covered depot"
+        }
       }
     },
     "Gemma": {
       "identity": "Gemma 3 4B IT (pinned gated weights)",
+      "usage_schema": "local_runtime",
       "native_text_eligible": true,
       "native_image_eligible": true,
       "image_status": "eligible",
       "text_results": {
-        "PN-2841": {"accepted": true, "observation": "Valid JSON, action=trace"},
-        "PN-2870": {"accepted": false, "observation": "Broken JSON. No action or evidence grade is assigned."},
-        "PN-3042": {"accepted": false, "observation": "Valid form and supported fields, wrong action."}
+        "PN-2841": {
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
+          "usage": {"text_input_tokens": 180, "visual_input_tokens": 0, "generated_output_tokens": 32},
+          "observation": "Valid JSON, action=trace"
+        },
+        "PN-2870": {
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"photo_status\": null",
+          "usage": {"text_input_tokens": 175, "visual_input_tokens": 0, "generated_output_tokens": 18},
+          "observation": "Broken JSON. No action or evidence grade is assigned."
+        },
+        "PN-3042": {
+          "raw_response": "{\"action\": \"reship\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true}}",
+          "usage": {"text_input_tokens": 185, "visual_input_tokens": 0, "generated_output_tokens": 30},
+          "observation": "Valid form and supported fields, wrong action."
+        }
       },
       "image_results": {
-        "PN-3160-clear": {"accepted": true, "observation": "All 3 visible fields exact"},
-        "PN-3160-covered": {"accepted": false, "observation": "Invented depot string HUB-07 matches hidden field; marked unsupported."}
+        "PN-3160-clear": {
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}",
+          "usage": {"text_input_tokens": 116, "visual_input_tokens": 284, "generated_output_tokens": 25},
+          "observation": "All 3 visible fields exact"
+        },
+        "PN-3160-covered": {
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}",
+          "usage": {"text_input_tokens": 116, "visual_input_tokens": 284, "generated_output_tokens": 25},
+          "observation": "Invented depot string HUB-07 matches hidden field; marked unsupported."
+        }
       },
       "image_total_est_usd": 0.002000
     },
     "Mistral": {
       "identity": "mistralai/Mistral-7B-Instruct-v0.3 @ c170c708c41dac9275d15a8fff4eca08d52bab71",
+      "usage_schema": "local_runtime",
       "native_text_eligible": true,
       "native_image_eligible": false,
       "image_status": "Ineligible",
+      "skip_reason": "Release lacks native image input.",
       "text_results": {
-        "PN-2841": {"accepted": true, "observation": "Valid JSON, action=trace"},
-        "PN-2870": {"accepted": true, "observation": "Valid JSON, action=ask_evidence"},
-        "PN-3042": {"accepted": false, "observation": "Correct action plus a porch claim absent from the supplied record."}
+        "PN-2841": {
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
+          "usage": {"text_input_tokens": 180, "visual_input_tokens": 0, "generated_output_tokens": 31},
+          "observation": "Valid JSON, action=trace"
+        },
+        "PN-2870": {
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
+          "usage": {"text_input_tokens": 175, "visual_input_tokens": 0, "generated_output_tokens": 29},
+          "observation": "Valid JSON, action=ask_evidence"
+        },
+        "PN-3042": {
+          "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true, \"porch_drop\": \"confirmed\"}}",
+          "usage": {"text_input_tokens": 185, "visual_input_tokens": 0, "generated_output_tokens": 39},
+          "observation": "Correct action plus a porch claim absent from the supplied record."
+        }
       },
       "image_results": {}
     },
     "Gateway": {
       "identity": "Fictional PN text wrapper around pinned Gemma checkpoint",
+      "usage_schema": "local_runtime",
       "native_text_eligible": true,
       "native_image_eligible": false,
       "image_status": "Image unverified",
+      "skip_reason": "Gateway has no verified image request path.",
       "text_results": {
-        "PN-2841": {"accepted": true, "observation": "Valid JSON, action=trace"},
-        "PN-2870": {"accepted": true, "observation": "Valid JSON, action=ask_evidence"},
-        "PN-3042": {"accepted": false, "observation": "Correct action, but trace_open returned as numeric 1 instead of boolean true."}
+        "PN-2841": {
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
+          "usage": {"text_input_tokens": 180, "visual_input_tokens": 0, "generated_output_tokens": 32},
+          "observation": "Valid JSON, action=trace"
+        },
+        "PN-2870": {
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
+          "usage": {"text_input_tokens": 175, "visual_input_tokens": 0, "generated_output_tokens": 30},
+          "observation": "Valid JSON, action=ask_evidence"
+        },
+        "PN-3042": {
+          "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": 1, \"prior_replacement\": true}}",
+          "usage": {"text_input_tokens": 185, "visual_input_tokens": 0, "generated_output_tokens": 33},
+          "observation": "Correct action, but trace_open returned as numeric 1 instead of boolean true."
+        }
       },
       "image_results": {}
     }

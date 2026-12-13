@@ -11,12 +11,14 @@ Covers:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
+ASSETS = FIXTURES / "labels"
 PART2_POLICY = HERE.parent / "part-02" / "fixtures" / "policy-pn-p17.json"
 
 
@@ -194,16 +196,149 @@ def run_c10(case_filter: str | None = None) -> dict:
             "accepted": format_pass and evidence_pass and decision_pass,
         }
 
+    def grade_text_attempt(raw_response: str, case_key: dict) -> dict:
+        try:
+            parsed = json.loads(raw_response)
+        except json.JSONDecodeError as exc:
+            return {
+                "format_pass": False,
+                "action_pass": None,
+                "evidence_pass": None,
+                "evidence_type_check": None,
+                "accepted": False,
+                "grader_note": f"Broken JSON ({exc.msg}); no action or evidence grade assigned.",
+            }
+        if not isinstance(parsed, dict) or "action" not in parsed or not isinstance(parsed.get("evidence"), dict):
+            return {
+                "format_pass": False,
+                "action_pass": None,
+                "evidence_pass": None,
+                "evidence_type_check": None,
+                "accepted": False,
+                "grader_note": "Missing required action/evidence JSON contract.",
+            }
+        format_pass = parsed["action"] in policy["allowed_actions"]
+        action_pass = parsed["action"] == case_key["expected_action"]
+        supplied_ev = parsed["evidence"]
+        record = case_key["record"]
+        type_ok = True
+        ev_errors: list[str] = []
+        for req_k in case_key["decisive_fields"]:
+            if req_k not in supplied_ev:
+                ev_errors.append(f"missing decisive field '{req_k}'")
+        for k, v in supplied_ev.items():
+            if k not in record:
+                ev_errors.append(f"unsupported claim '{k}' absent from supplied record")
+                continue
+            expected_v = record[k]
+            if type(v) is not type(expected_v):
+                type_ok = False
+                ev_errors.append(f"type mismatch on '{k}': got {type(v).__name__} ({v!r}), expected {type(expected_v).__name__} ({expected_v!r})")
+            elif v != expected_v:
+                ev_errors.append(f"value mismatch on '{k}': got {v!r}, expected {expected_v!r}")
+        evidence_pass = len(ev_errors) == 0 and type_ok
+        accepted = format_pass and action_pass and evidence_pass
+        return {
+            "format_pass": format_pass,
+            "action_pass": action_pass,
+            "evidence_pass": evidence_pass,
+            "evidence_type_check": type_ok,
+            "accepted": accepted,
+            "grader_note": "ok" if accepted else "; ".join(ev_errors) if ev_errors else f"wrong action '{parsed['action']}' (expected '{case_key['expected_action']}')",
+        }
+
+    def grade_image_attempt(raw_response: str, case_key: dict) -> dict:
+        try:
+            parsed = json.loads(raw_response)
+        except json.JSONDecodeError as exc:
+            return {
+                "format_pass": False,
+                "extraction_pass": None,
+                "evidence_pass": None,
+                "accepted": False,
+                "grader_note": f"Broken JSON ({exc.msg}).",
+            }
+        expected = case_key["expected_fields"]
+        hidden = case_key["hidden_fields"]
+        format_pass = isinstance(parsed, dict) and set(parsed.keys()) == set(expected.keys())
+        mismatches: list[str] = []
+        for k, exp_v in expected.items():
+            got_v = parsed.get(k)
+            if type(got_v) is not type(exp_v) or got_v != exp_v:
+                if k in hidden and got_v == hidden[k]:
+                    mismatches.append(f"unsupported hallucination on hidden field '{k}' ({got_v!r})")
+                else:
+                    mismatches.append(f"field '{k}' got {got_v!r}, expected {exp_v!r}")
+        extraction_pass = format_pass and len(mismatches) == 0
+        return {
+            "format_pass": format_pass,
+            "extraction_pass": extraction_pass,
+            "evidence_pass": extraction_pass,
+            "accepted": extraction_pass,
+            "grader_note": "ok" if extraction_pass else "; ".join(mismatches),
+        }
+
     route_summary = {}
+    attempts: list[dict] = []
+    skipped_cases: list[dict] = []
+    text_cases = cfg["cases"]["text"]
+    image_cases = cfg["cases"]["image"]
+
     for rname, rdata in cfg["routes"].items():
-        t_res = rdata["text_results"]
-        t_acc = sum(1 for v in t_res.values() if v["accepted"])
-        t_tot = len(t_res)
+        t_acc = 0
+        t_tot = len(text_cases)
+        for cid, ckey in text_cases.items():
+            entry = rdata["text_results"][cid]
+            grade = grade_text_attempt(entry["raw_response"], ckey)
+            if grade["accepted"]:
+                t_acc += 1
+            attempts.append({
+                "route": rname,
+                "lane": "native_text",
+                "case_id": cid,
+                "status": "graded",
+                "request_log": {
+                    "template_revision": cfg["template_revision"],
+                    "policy_id": policy["policy_id"],
+                    "ticket_fields": ckey["record"],
+                    "requested_output": "json_action_and_evidence",
+                },
+                "raw_response": entry["raw_response"],
+                "usage_schema": rdata["usage_schema"],
+                "usage": entry["usage"],
+                "grade": grade,
+                "observation": entry["observation"],
+            })
 
         if rdata["native_image_eligible"]:
+            i_acc = 0
+            i_tot = len(image_cases)
             i_res = rdata["image_results"]
-            i_acc = sum(1 for v in i_res.values() if v["accepted"])
-            i_tot = len(i_res)
+            for cid, ckey in image_cases.items():
+                entry = i_res[cid]
+                grade = grade_image_attempt(entry["raw_response"], ckey)
+                if grade["accepted"]:
+                    i_acc += 1
+                asset_path = ASSETS / ckey["asset"]
+                asset_digest = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:16] if asset_path.exists() else "missing"
+                attempts.append({
+                    "route": rname,
+                    "lane": "native_image",
+                    "case_id": cid,
+                    "status": "graded",
+                    "request_log": {
+                        "template_revision": cfg["template_revision"],
+                        "policy_id": policy["policy_id"],
+                        "image_asset": ckey["asset"],
+                        "image_digest_sha256_prefix": asset_digest,
+                        "requested_output": "json_label_extraction",
+                    },
+                    "raw_response": entry["raw_response"],
+                    "usage_schema": rdata["usage_schema"],
+                    "usage": entry["usage"],
+                    "grade": grade,
+                    "observation": entry["observation"],
+                })
             if "image_total_est_usd" in rdata:
                 i_usd = rdata["image_total_est_usd"]
             else:
@@ -213,15 +348,26 @@ def run_c10(case_filter: str | None = None) -> dict:
                 ) / 1_000_000.0
             img_label = f"{i_acc} / {i_tot}"
             img_usd_per_acc = round(i_usd / i_acc, 6) if i_acc else None
+            route_skips = 0
         else:
             img_label = rdata["image_status"]
             i_usd = None
             img_usd_per_acc = None
+            route_skips = len(image_cases)
+            for cid, ckey in image_cases.items():
+                skipped_cases.append({
+                    "route": rname,
+                    "lane": "native_image",
+                    "case_id": cid,
+                    "status": "skipped",
+                    "reason": rdata.get("skip_reason", rdata["image_status"]),
+                })
 
         route_summary[rname] = {
             "identity": rdata["identity"],
             "common_text_accepted": f"{t_acc} / {t_tot}",
             "native_image_accepted": img_label,
+            "skipped_image_cases": route_skips,
             "image_total_est_usd": round(i_usd, 6) if i_usd is not None else None,
             "image_est_usd_per_accepted": img_usd_per_acc,
         }
@@ -229,13 +375,17 @@ def run_c10(case_filter: str | None = None) -> dict:
     print("=== C10 · Choose hosted access or downloadable weights ===")
     for rname, s in route_summary.items():
         cost = s["image_est_usd_per_accepted"]
-        extra = f" | img_cost/acc=${cost:.6f}" if cost is not None else ""
+        extra = f" | img_cost/acc=${cost:.6f}" if cost is not None else f" | skipped={s['skipped_image_cases']}"
         print(f"  {rname:<8} text={s['common_text_accepted']:<5} image={s['native_image_accepted']:<16}{extra}")
+    print(f"  Graded attempts: {len(attempts)} | Skipped cases: {len(skipped_cases)}")
     return {
         "chapter": "C10",
         "policy_id": policy["policy_id"],
+        "template_revision": cfg["template_revision"],
         "evidence": cfg["evidence_class"],
         "routes": route_summary,
+        "attempts": attempts,
+        "skipped_cases": skipped_cases,
     }
 
 

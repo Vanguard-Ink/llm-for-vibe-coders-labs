@@ -57,6 +57,17 @@ class BookVerificationTests(unittest.TestCase):
         self.assertEqual(result["LN2"], [0.664566, -1.338408, -0.540571, 1.214413])
         self.assertEqual(result["R2"], [0.373387, -1.412948, -1.0, 0.840832])
         self.assertEqual(result["LN3"], [0.721233, -1.192929, -0.750431, 1.222127])
+        self.assertEqual(result["last_row_logits"], {
+            "tracking": 0.692035,
+            "scan": -1.664626,
+            "delivered": 2.664594,
+            "buyer": -0.662837,
+            "trace": 1.972559,
+            "claim": -1.471664,
+        })
+        self.assertEqual(result["top_token"], "delivered")
+        self.assertEqual(result["alt_trace"]["value_mix"], [-0.894285, -0.78857])
+        self.assertEqual(result["alt_trace"]["top_token"], "delivered")
         self.assertEqual(result["LN3_full_trace_logit"], 1.972559)
         self.assertEqual(result["mlp_ablate_update"], [0.0, 0.841192, 0.0, -0.158808])
         self.assertEqual(result["LN3_ablate_trace_logit"], 2.276544)
@@ -208,6 +219,35 @@ class BookVerificationTests(unittest.TestCase):
             "Gateway": ("2 / 3", "Image unverified", None, None),
         })
         self.assertIn("$0.001350", output)
+        # Verify per-attempt logs, independent grading controls, and skipped cases (PAGE 78-79)
+        self.assertEqual(len(result["attempts"]), 16)
+        self.assertEqual(len(result["skipped_cases"]), 4)
+        by_key = {(a["route"], a["case_id"]): a for a in result["attempts"]}
+        # Control 1: Gemma PN-2870 broken JSON -> no action/evidence grade assigned
+        g2870 = by_key[("Gemma", "PN-2870")]["grade"]
+        self.assertFalse(g2870["format_pass"])
+        self.assertIsNone(g2870["action_pass"])
+        self.assertIsNone(g2870["evidence_pass"])
+        # Control 2: Gemma PN-3042 valid form + supported fields, wrong action
+        g3042 = by_key[("Gemma", "PN-3042")]["grade"]
+        self.assertTrue(g3042["format_pass"])
+        self.assertTrue(g3042["evidence_pass"])
+        self.assertFalse(g3042["action_pass"])
+        # Control 3: Mistral PN-3042 correct action + unsupported porch claim
+        m3042 = by_key[("Mistral", "PN-3042")]["grade"]
+        self.assertTrue(m3042["action_pass"])
+        self.assertFalse(m3042["evidence_pass"])
+        # Control 4: Gateway PN-3042 correct action, numeric 1 instead of boolean true
+        gw3042 = by_key[("Gateway", "PN-3042")]["grade"]
+        self.assertTrue(gw3042["action_pass"])
+        self.assertFalse(gw3042["evidence_type_check"])
+        self.assertFalse(gw3042["evidence_pass"])
+        # Control 5: Gemma PN-3160-covered invented hidden depot string
+        gcov = by_key[("Gemma", "PN-3160-covered")]["grade"]
+        self.assertFalse(gcov["accepted"])
+        self.assertIn("hidden field", gcov["grader_note"])
+        # Image assets have real SHA-256 prefixes (not 'missing')
+        self.assertNotEqual(by_key[("Hosted", "PN-3160-clear")]["request_log"]["image_digest_sha256_prefix"], "missing")
 
     def test_c10_transfer_case(self):
         result, _ = self.run_chapter(3, "c10", case_filter="PN-3198")

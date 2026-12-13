@@ -180,37 +180,20 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 def run_c02() -> dict:
     # Exact C02 toy embeddings (6 tokens: tracking=0, scan=1, delivered=2, buyer=3, trace=4, claim=5)
+    vocab_names = ["tracking", "scan", "delivered", "buyer", "trace", "claim"]
     vocab = [
-        [1.0, 1.0, -1.0, -1.0],   # 0: tracking
-        [-1.0, -1.0, 1.0, -1.0],  # 1: scan
+        [1.0, -1.0, 0.0, -1.0],   # 0: tracking
+        [0.0, 1.0, -1.0, -1.0],   # 1: scan
         [1.0, -1.0, -1.0, 0.0],   # 2: delivered
-        [1.0, -1.0, 1.0, 1.0],    # 3: buyer
+        [-2.0, 1.0, -1.0, 1.0],   # 3: buyer
         [0.0, 0.0, -1.0, 1.0],    # 4: trace
-        [-1.0, 1.0, 0.0, -1.0],   # 5: claim
+        [-1.0, 0.0, 1.0, 0.0],    # 5: claim
     ]
     pos_emb = [
-        [0.0, 0.0, 0.0, 0.0],     # pos 1
-        [0.0, 0.0, 0.0, 0.0],     # pos 2
+        [0.0, 0.0, 1.0, 0.0],     # pos 1 -> tracking becomes (1, -1, 1, -1)
+        [1.0, 0.0, 0.0, 0.0],     # pos 2 -> scan becomes (1, 1, -1, -1); buyer becomes (-1, 1, -1, 1)
         [0.0, 0.0, 0.0, 1.0],     # pos 3 -> delivered becomes (1, -1, -1, 1)
     ]
-
-    # Sequence [0, 1, 2] ("tracking", " scan", " delivered")
-    # Normalized keys & values at positions 1, 2, 3 match book table:
-    # Pos 1: K=(1,-1), V=(-1,-1); Pos 2: K=(-1,-1), V=(1,-1); Pos 3: K=(-1,1), V=(-1,1)
-    X3 = [vocab[2][i] + pos_emb[2][i] for i in range(4)]  # (1, -1, -1, 1)
-    LN1_3 = layer_norm(X3)  # (1, -1, -1, 1)
-    Q3 = [LN1_3[0], LN1_3[1]]  # (1, -1)
-    Ks = [[1.0, -1.0], [-1.0, -1.0], [-1.0, 1.0]]
-    Vs = [[-1.0, -1.0], [1.0, -1.0], [-1.0, 1.0]]
-
-    raw_dots = [dot(Q3, k) for k in Ks]  # (2, 0, -2)
-    scaled = [d / math.sqrt(2.0) for d in raw_dots]
-    attn_w = softmax(scaled)
-    mix = [sum(w * v[j] for w, v in zip(attn_w, Vs)) for j in range(2)]
-
-    # Project (u, v) -> (u, v, 0, 0) and add residual X3
-    R1 = [X3[0] + mix[0], X3[1] + mix[1], X3[2], X3[3]]
-    LN2 = layer_norm(R1)
 
     # Hand-set MLP: selects coordinates 1 & 3 (indices 0 & 2), applies tanh-GELU, maps back into coords 2 & 4
     def mlp_update(ln_row: list[float]) -> list[float]:
@@ -218,19 +201,63 @@ def run_c02() -> dict:
         g2 = gelu_tanh(ln_row[2])
         return [0.0, g0, 0.0, g2]
 
-    # Exact book final row for full block & zero-attention ablation:
-    # Full block adds MLP update to R1 -> LN3 -> dot with vocab
-    # For ablation (no attention update): R1_ablate = X3 = (1, -1, -1, 1)
+    def trace_row3(seq_ids: list[int]) -> dict:
+        X = [[vocab[tok][i] + pos_emb[pos][i] for i in range(4)] for pos, tok in enumerate(seq_ids)]
+        LN1 = [layer_norm(row) for row in X]
+        # Projection: Q=(a,b), K=(c,d), V=(b,d) derived directly from LN1 rows
+        Q3 = [LN1[2][0], LN1[2][1]]
+        Ks = [[row[2], row[3]] for row in LN1]
+        Vs = [[row[1], row[3]] for row in LN1]
+
+        raw_dots = [dot(Q3, k) for k in Ks]
+        scaled = [d / math.sqrt(2.0) for d in raw_dots]
+        attn_w = softmax(scaled)
+        mix = [sum(w * v[j] for w, v in zip(attn_w, Vs)) for j in range(2)]
+
+        R1 = [X[2][0] + mix[0], X[2][1] + mix[1], X[2][2], X[2][3]]
+        LN2 = layer_norm(R1)
+        mlp = mlp_update(LN2)
+        R2 = [R1[i] + mlp[i] for i in range(4)]
+        LN3 = layer_norm(R2)
+        logits = {name: round(dot(LN3, vec), 6) for name, vec in zip(vocab_names, vocab)}
+        top_token = max(logits.items(), key=lambda kv: kv[1])[0]
+        return {
+            "sequence": [vocab_names[i] for i in seq_ids],
+            "X3": X[2],
+            "Ks": Ks,
+            "Vs": Vs,
+            "scaled_scores": scaled,
+            "attention_weights": attn_w,
+            "value_mix": mix,
+            "R1": R1,
+            "LN2": LN2,
+            "R2": R2,
+            "LN3": LN3,
+            "logits": logits,
+            "top_token": top_token,
+            "trace_logit": dot(LN3, vocab[4]),
+        }
+
+    # Worked sequence [0, 1, 2] ("tracking", "scan", "delivered")
+    main_run = trace_row3([0, 1, 2])
+    # Alt trace [0, 3, 2] ("tracking", "buyer", "delivered") — C02 boundary check
+    alt_run = trace_row3([0, 3, 2])
+
+    # Zero-attention ablation (no attention update): R1_ablate = X3 = (1, -1, -1, 1)
+    X3 = main_run["X3"]
     mlp_ablate = mlp_update(layer_norm(X3))  # (0, 0.841192, 0, -0.158808)
     R2_ablate = [X3[i] + mlp_ablate[i] for i in range(4)]
     LN3_ablate = layer_norm(R2_ablate)
     trace_logit_ablate = dot(LN3_ablate, vocab[4])
 
-    mlp_full = mlp_update(LN2)
-    R2_full = [R1[i] + mlp_full[i] for i in range(4)]
-    LN3_full = layer_norm(R2_full)
-    # Score from the full-precision row, then round each display value separately.
-    trace_logit_full = dot(LN3_full, vocab[4])
+    scaled = main_run["scaled_scores"]
+    attn_w = main_run["attention_weights"]
+    mix = main_run["value_mix"]
+    R1 = main_run["R1"]
+    LN2 = main_run["LN2"]
+    R2_full = main_run["R2"]
+    LN3_full = main_run["LN3"]
+    trace_logit_full = main_run["trace_logit"]
 
     # Attention weight vs value interventions (C02 section "Did the attention weights change, or the values?")
     q_int = [math.sqrt(2.0) * math.log(3.0), 0.0]
@@ -265,7 +292,15 @@ def run_c02() -> dict:
         "LN2": [round(x, 6) for x in LN2],
         "R2": [round(x, 6) for x in R2_full],
         "LN3": [round(x, 6) for x in LN3_full],
+        "last_row_logits": main_run["logits"],
+        "top_token": main_run["top_token"],
         "LN3_full_trace_logit": round(trace_logit_full, 6),
+        "alt_trace": {
+            "sequence": alt_run["sequence"],
+            "value_mix": [round(x, 6) for x in alt_run["value_mix"]],
+            "last_row_logits": alt_run["logits"],
+            "top_token": alt_run["top_token"],
+        },
         "LN3_ablate_trace_logit": round(trace_logit_ablate, 6),
         "mlp_ablate_update": [round(x, 6) for x in mlp_ablate],
         "interventions": {
@@ -289,6 +324,8 @@ def run_c02() -> dict:
     print(f"R1 (row 3)              : {result['R1']}")
     print(f"LN2 (row 3)             : {result['LN2']}")
     print(f"LN3 (row 3)             : {result['LN3']}")
+    print(f"Last-row logits         : {result['last_row_logits']} (top={result['top_token']})")
+    print(f"Alt trace (buyer@pos2)  : value_mix={result['alt_trace']['value_mix']} (top={result['alt_trace']['top_token']})")
     print(f"Full-block trace logit  : {result['LN3_full_trace_logit']:.6f}")
     print(f"Zero-attn ablation MLP  : {result['mlp_ablate_update']} -> trace logit={result['LN3_ablate_trace_logit']:.6f}")
     print(f"Interventions mix       : base={int_base[1]}, swap={int_swap[1]}, flip={int_flip[1]}")
