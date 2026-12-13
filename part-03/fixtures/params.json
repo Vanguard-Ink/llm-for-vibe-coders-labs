@@ -1,0 +1,28 @@
+{
+  "evidence_class": "Local deterministic calculation (toy SGD, rank-1 LoRA, fixed two-span example)",
+  "two_span_example": {
+    "source": "The carrier trace starts today.",
+    "masked_input": "The <X> starts <Y>.",
+    "target": "<X> carrier trace <Y> today"
+  },
+  "sgd_toy": {
+    "initial_w": 0.0,
+    "learning_rate": 1.0,
+    "steps": [
+      {"target_name": "Trace", "y": 1},
+      {"target_name": "Reship", "y": 0}
+    ]
+  },
+  "lora_toy": {
+    "W": [[1, 2, 0], [0, 1, 1]],
+    "A": [[1, 0, 2]],
+    "B": [[1], [-1]],
+    "worked_x": [2, 1, 0],
+    "transfer_x": [2, 1, -1]
+  },
+  "triage_cases": [
+    {"case": "PN-3101", "issue": "stale_scan", "recommended_fix": "Refresh evidence before touching model weights"},
+    {"case": "PN-3102", "issue": "missing_action_field", "recommended_fix": "Fix request contract / prompt schema"},
+    {"case": "PN-3103", "issue": "consistent_policy_drift", "recommended_fix": "Compare tuning candidate against untouched baseline on held-out cases"}
+  ]
+}

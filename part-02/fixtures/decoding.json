@@ -1,0 +1,22 @@
+{
+  "evidence_class": "Local deterministic calculation (100 midpoint draws on [0, 1))",
+  "tokens": ["Open", "Start", "Reship", "Wait"],
+  "action_key": {
+    "Open": "trace",
+    "Start": "trace",
+    "Reship": "reship",
+    "Wait": "wait"
+  },
+  "required_action": "trace",
+  "worked_fixtures": [
+    {"name": "A-cool", "probs": [0.50, 0.30, 0.15, 0.05], "temperature": 0.5, "top_p": 0.82},
+    {"name": "A-base", "probs": [0.50, 0.30, 0.15, 0.05], "temperature": 1.0, "top_p": 0.82},
+    {"name": "A-warm", "probs": [0.50, 0.30, 0.15, 0.05], "temperature": 2.0, "top_p": 0.82},
+    {"name": "B-sharp", "probs": [0.85, 0.08, 0.05, 0.02], "temperature": 1.0, "top_p": 0.82}
+  ],
+  "transfer_fixtures": [
+    {"name": "T-base", "probs": [0.60, 0.25, 0.10, 0.05], "temperature": 1.0, "top_p": 0.92},
+    {"name": "T-tight-p", "probs": [0.60, 0.25, 0.10, 0.05], "temperature": 1.0, "top_p": 0.84},
+    {"name": "T-cool", "probs": [0.60, 0.25, 0.10, 0.05], "temperature": 0.5, "top_p": 0.84}
+  ]
+}

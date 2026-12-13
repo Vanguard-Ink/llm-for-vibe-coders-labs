@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+/part-01/c03-report.json
+/part-02/*.json
+/part-03/*.json
+!**/fixtures/*.json

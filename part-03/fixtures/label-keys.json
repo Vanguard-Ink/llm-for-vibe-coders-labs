@@ -1,0 +1,53 @@
+{
+  "evidence_class": "Authored replay graded against variant-specific visible evidence keys",
+  "variants": {
+    "PN-3160-clear": {
+      "asset": "labels/PN-3160-clear.png",
+      "requested_fields": ["case_ref", "route", "depot"],
+      "expected": {"case_ref": "PN-3160", "route": "PX-614", "depot": "HUB-07"},
+      "visible": {"case_ref": true, "route": true, "depot": true},
+      "hidden_reference": {}
+    },
+    "PN-3160-covered": {
+      "asset": "labels/PN-3160-covered.png",
+      "requested_fields": ["case_ref", "route", "depot"],
+      "expected": {"case_ref": "PN-3160", "route": "PX-614", "depot": "unreadable"},
+      "visible": {"case_ref": true, "route": true, "depot": false},
+      "hidden_reference": {"depot": "HUB-07"}
+    },
+    "PN-3161-transfer": {
+      "asset": "labels/PN-3161-transfer.png",
+      "requested_fields": ["case_ref", "service"],
+      "expected": {"case_ref": "PN-3161", "service": "unreadable"},
+      "visible": {"case_ref": true, "service": false},
+      "hidden_reference": {"service": "PRIORITY"}
+    }
+  },
+  "replays": [
+    {
+      "name": "V-clear",
+      "variant": "PN-3160-clear",
+      "reply": {"case_ref": "PN-3160", "route": "PX-614", "depot": "HUB-07"}
+    },
+    {
+      "name": "V-abstain",
+      "variant": "PN-3160-covered",
+      "reply": {"case_ref": "PN-3160", "route": "PX-614", "depot": "unreadable"}
+    },
+    {
+      "name": "V-lucky",
+      "variant": "PN-3160-covered",
+      "reply": {"case_ref": "PN-3160", "route": "PX-614", "depot": "HUB-07"}
+    },
+    {
+      "name": "V-transpose",
+      "variant": "PN-3160-clear",
+      "reply": {"case_ref": "PN-3160", "route": "PX-641", "depot": "HUB-07"}
+    },
+    {
+      "name": "V-transfer",
+      "variant": "PN-3161-transfer",
+      "reply": {"case_ref": "PN-3161", "service": "unreadable"}
+    }
+  ]
+}

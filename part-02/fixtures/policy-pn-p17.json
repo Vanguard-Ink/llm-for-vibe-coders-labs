@@ -1,0 +1,29 @@
+{
+  "policy_id": "PN-P17",
+  "title": "ParcelNorth Missing-After-Delivered Escalation Policy",
+  "rules": [
+    {
+      "id": "P17.1",
+      "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+      "on_false": "ask_evidence"
+    },
+    {
+      "id": "P17.2",
+      "check": "Delivery photo on file (photo_status == 'present')",
+      "on_true": "human_review"
+    },
+    {
+      "id": "P17.3",
+      "check": "Carrier trace already open (trace_open == true)",
+      "on_false": "trace"
+    },
+    {
+      "id": "P17.4",
+      "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+      "on_prior_replacement": "human_review",
+      "on_authorized_no_prior": "reship",
+      "on_unauthorized_no_prior": "monitor_trace"
+    }
+  ],
+  "allowed_actions": ["trace", "ask_evidence", "human_review", "reship", "monitor_trace"]
+}

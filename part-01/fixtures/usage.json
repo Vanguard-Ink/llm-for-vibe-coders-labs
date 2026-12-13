@@ -1,0 +1,48 @@
+{
+  "evidence_class": "Local count / Replay / Estimate (fictional rate card)",
+  "rate_card_usd_per_1m": {
+    "ordinary_input": 2.00,
+    "cache_read": 0.50,
+    "short_write": 3.00,
+    "long_write": 4.00,
+    "output": 8.00
+  },
+  "packet_diagnostics": [
+    {"request": "Full conversation", "input_tokens": 70, "plan_tokens": 114, "key_evidence": "ID absent", "finding": "Over plan"},
+    {"request": "Compact v1", "input_tokens": 44, "plan_tokens": 88, "key_evidence": "ID absent", "finding": "Restore ID"},
+    {"request": "Compact + ID", "input_tokens": 51, "plan_tokens": 95, "key_evidence": "All, r7", "finding": "Replay passes"},
+    {"request": "Field record", "input_tokens": 53, "plan_tokens": 97, "key_evidence": "All, r7", "finding": "Replay passes"},
+    {"request": "Missing photo", "input_tokens": 47, "plan_tokens": 91, "key_evidence": "Photo status absent", "finding": "Restore fact"},
+    {"request": "Wrong rule", "input_tokens": 51, "plan_tokens": 95, "key_evidence": "All, stale r6", "finding": "Restore r7"},
+    {"request": "Bad reply", "input_tokens": 51, "plan_tokens": 95, "key_evidence": "All, r7", "finding": "Claims photo"}
+  ],
+  "provider_usage_shapes": {
+    "openai_responses": {
+      "input_tokens": 10000,
+      "input_tokens_details": {"cached_tokens": 3500, "cache_write_short_tokens": 1000, "cache_write_long_tokens": 500},
+      "output_tokens": 800,
+      "output_tokens_details": {"reasoning_tokens": 300}
+    },
+    "anthropic_messages": {
+      "input_tokens": 5000,
+      "cache_read_input_tokens": 3500,
+      "cache_creation_input_tokens": 1500,
+      "output_tokens": 800,
+      "thinking_tokens": 300
+    }
+  },
+  "attempt_ledger": {
+    "baseline": [
+      {"case": "PN-2841", "attempt": 1, "ordinary": 5000, "cache_read": 2000, "output": 1000, "grade": "Pass"},
+      {"case": "PN-2842", "attempt": 1, "ordinary": 4500, "cache_read": 2000, "output": 1000, "grade": "Pass"},
+      {"case": "PN-2843", "attempt": 1, "ordinary": 5500, "cache_read": 2000, "output": 1000, "grade": "Pass"}
+    ],
+    "rewrite": [
+      {"case": "PN-2841", "attempt": 1, "ordinary": 2500, "cache_read": 1000, "output": 500, "grade": "Packet"},
+      {"case": "PN-2842", "attempt": 1, "ordinary": 2300, "cache_read": 1200, "output": 550, "grade": "Pass"},
+      {"case": "PN-2843", "attempt": 1, "ordinary": 2000, "cache_read": 1200, "output": 450, "grade": "Format"},
+      {"case": "PN-2841", "attempt": 2, "ordinary": 2400, "cache_read": 1300, "output": 900, "grade": "Pass"},
+      {"case": "PN-2843", "attempt": 2, "ordinary": 2400, "cache_read": 1300, "output": 1000, "grade": "Wrong ID"}
+    ]
+  }
+}

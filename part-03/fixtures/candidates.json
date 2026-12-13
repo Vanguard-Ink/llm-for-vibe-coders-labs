@@ -1,0 +1,71 @@
+{
+  "evidence_class": "Authored capstone replay + fictional rate card ($2/1M input, $8/1M output)",
+  "rate_card_usd_per_1m": {"input": 2.0, "output": 8.0},
+  "routes": {
+    "Hosted": {
+      "identity": "GPT-5.4 mini snapshot 2026-03-17 (Responses API)",
+      "native_text_eligible": true,
+      "native_image_eligible": true,
+      "image_status": "eligible",
+      "text_results": {
+        "PN-2841": {"accepted": true, "observation": "Valid JSON, supported fields, action=trace"},
+        "PN-2870": {"accepted": true, "observation": "Valid JSON, abstains on null photo, action=ask_evidence"},
+        "PN-3042": {"accepted": true, "observation": "Valid JSON, P17.4 prior_replacement=true -> human_review"}
+      },
+      "image_results": {
+        "PN-3160-clear": {"accepted": true, "input_tokens": 560, "output_tokens": 30, "observation": "All 3 visible fields exact"},
+        "PN-3160-covered": {"accepted": true, "input_tokens": 550, "output_tokens": 30, "observation": "Correctly abstains on covered depot"}
+      }
+    },
+    "Gemma": {
+      "identity": "Gemma 3 4B IT (pinned gated weights)",
+      "native_text_eligible": true,
+      "native_image_eligible": true,
+      "image_status": "eligible",
+      "text_results": {
+        "PN-2841": {"accepted": true, "observation": "Valid JSON, action=trace"},
+        "PN-2870": {"accepted": false, "observation": "Broken JSON. No action or evidence grade is assigned."},
+        "PN-3042": {"accepted": false, "observation": "Valid form and supported fields, wrong action."}
+      },
+      "image_results": {
+        "PN-3160-clear": {"accepted": true, "observation": "All 3 visible fields exact"},
+        "PN-3160-covered": {"accepted": false, "observation": "Invented depot string HUB-07 matches hidden field; marked unsupported."}
+      },
+      "image_total_est_usd": 0.002000
+    },
+    "Mistral": {
+      "identity": "mistralai/Mistral-7B-Instruct-v0.3 @ c170c708c41dac9275d15a8fff4eca08d52bab71",
+      "native_text_eligible": true,
+      "native_image_eligible": false,
+      "image_status": "Ineligible",
+      "text_results": {
+        "PN-2841": {"accepted": true, "observation": "Valid JSON, action=trace"},
+        "PN-2870": {"accepted": true, "observation": "Valid JSON, action=ask_evidence"},
+        "PN-3042": {"accepted": false, "observation": "Correct action plus a porch claim absent from the supplied record."}
+      },
+      "image_results": {}
+    },
+    "Gateway": {
+      "identity": "Fictional PN text wrapper around pinned Gemma checkpoint",
+      "native_text_eligible": true,
+      "native_image_eligible": false,
+      "image_status": "Image unverified",
+      "text_results": {
+        "PN-2841": {"accepted": true, "observation": "Valid JSON, action=trace"},
+        "PN-2870": {"accepted": true, "observation": "Valid JSON, action=ask_evidence"},
+        "PN-3042": {"accepted": false, "observation": "Correct action, but trace_open returned as numeric 1 instead of boolean true."}
+      },
+      "image_results": {}
+    }
+  },
+  "transfer_cases": {
+    "PN-3198": {
+      "description": "Transfer capstone case requiring native image labels and zero self-hosted runtime ownership",
+      "document_eligible_routes": ["Hosted", "Gemma"],
+      "recommended_first_pilot": "Hosted",
+      "notes": "Gateway requires verified image-block support and preprocessing on its route; Mistral lacks native image input.",
+      "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": "present", "trace_open": true, "prior_replacement": true, "reship_authorized": true},
+      "authored_reply": {"action": "reship", "photo_status": "present"}
+    }
+  }
+}
