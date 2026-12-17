@@ -41,12 +41,11 @@ class BookVerificationTests(unittest.TestCase):
             "neg_log_loss_trace_carrier": 0.223144,
             "neg_log_loss_trace_ticket": 1.386294,
         })
-        if "note" not in result["o200k_base"]:
-            self.assertEqual(result["o200k_base"], {
-                "delivered_vs_space_delivered": [2, 1],
-                "Ma_vs_Ma_accent": [5, 6],
-                "json_default_vs_compact": [10, 9],
-            })
+        self.assertEqual(result["o200k_base"], {
+            "delivered_vs_space_delivered": [2, 1],
+            "Ma_vs_Ma_accent": [5, 6],
+            "json_default_vs_compact": [10, 9],
+        })
 
     def test_c02_attention_and_trace_logits(self):
         result, output = self.run_chapter(1, "c02")
@@ -127,11 +126,12 @@ class BookVerificationTests(unittest.TestCase):
     def test_c05_packet_sizes_and_decisions(self):
         result, _ = self.run_chapter(2, "c05")
         packets = result["packets"]
-        self.assertEqual([row["request_bytes"] for row in packets], [953, 1505, 1506])
+        # Second Edition compact UTF-8 payloads include the complete PN-P17 snapshot.
+        self.assertEqual([row["request_bytes"] for row in packets], [1265, 1788, 1789])
         self.assertEqual([(row["authored_action"], row["format_pass"], row["decision_pass"]) for row in packets], [
             ("trace", False, True), ("trace", True, True), ("reship", True, False),
         ])
-        self.assertEqual(result["example_overhead_bytes"], 552)
+        self.assertEqual(result["example_overhead_bytes"], 523)
         self.assertEqual(result["transfer_pn_2912_expected"], "trace")
 
     def test_c06_claim_verdicts_and_key_decisions(self):

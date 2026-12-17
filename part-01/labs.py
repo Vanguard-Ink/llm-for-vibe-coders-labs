@@ -1,4 +1,4 @@
-"""Part I Local Verification Labs — Large Language Models for Vibe Coders (Nathan Tran).
+"""Part I Local Verification Labs - Large Language Models for Vibe Coders (Nathan Tran).
 Covers:
   c01 : UTF-8 bytes, toy BPE training/encoding, tiktoken o200k_base measurements, next-token branches & loss
   c02 : 1-block hand-set GPT-2 pre-norm Transformer trace, zero-attention ablation, causal mask & cosine retrieval
@@ -20,7 +20,7 @@ FIXTURES = HERE / "fixtures"
 
 
 # ==============================================================================
-# C01 — TOKENS, BYTES, BPE & NEXT-TOKEN PREDICTION
+# C01 - TOKENS, BYTES, BPE & NEXT-TOKEN PREDICTION
 # ==============================================================================
 def learn_toy_bpe(corpus: list[str], merges: int = 2) -> list[tuple[tuple[int, int], int, int]]:
     """Train deterministic byte-level BPE merge ranks on the C01 toy corpus."""
@@ -92,30 +92,42 @@ def run_c01() -> dict:
     ma_nfc = unicodedata.normalize("NFC", "Mã").encode("utf-8").hex(" ")
     ma_nfd = unicodedata.normalize("NFD", "Mã").encode("utf-8").hex(" ")
 
-    # Optional production o200k_base measurements via tiktoken==0.12.0
-    try:
-        import tiktoken
-    except ModuleNotFoundError as exc:
-        if exc.name != "tiktoken":
-            raise
-        o200k_counts = {"note": "Install tiktoken==0.12.0 (requirements-labs.txt) to run live o200k_base counts."}
-    else:
-        try:
-            enc = tiktoken.get_encoding("o200k_base")
-        except Exception as exc:
-            o200k_counts = {
-                "note": f"o200k_base encoding unavailable offline ({type(exc).__name__}); run once with network access to cache it."
-            }
-        else:
-            sample_obj = {"case_id": ref}
-            o200k_counts = {
-                "delivered_vs_space_delivered": [len(enc.encode("delivered")), len(enc.encode(" delivered"))],
-                "Ma_vs_Ma_accent": [len(enc.encode("Ma PN-2841")), len(enc.encode("Mã PN-2841"))],
-                "json_default_vs_compact": [
-                    len(enc.encode(json.dumps(sample_obj))),
-                    len(enc.encode(json.dumps(sample_obj, separators=(",", ":")))),
-                ],
-            }
+    import tiktoken
+
+    samples = [
+        "delivered",
+        " delivered",
+        "Ma PN-2841",
+        "Mã PN-2841",
+        json.dumps({"case_id": ref}),
+        json.dumps({"case_id": ref}, separators=(",", ":")),
+        "Mã",
+        unicodedata.normalize("NFD", "Mã"),
+        "📦",
+    ]
+    logs, counts = {}, {}
+    for name in ("o200k_base", "cl100k_base"):
+        encoder = tiktoken.get_encoding(name)
+        rows = []
+        for text in samples:
+            ids = encoder.encode(text)
+            rows.append(
+                {
+                    "text": text,
+                    "count": len(ids),
+                    "ids": ids,
+                    "bytes": [encoder.decode_single_token_bytes(i).hex(" ") for i in ids],
+                }
+            )
+        logs[name] = rows
+        counts[name] = {
+            key: [r["count"] for r in rows[i : i + 2]]
+            for i, key in [
+                (0, "delivered_vs_space_delivered"),
+                (2, "Ma_vs_Ma_accent"),
+                (4, "json_default_vs_compact"),
+            ]
+        }
 
     # Next-token prediction branches & negative log loss
     p_step1 = softmax([math.log(3.0), 0.0])
@@ -128,11 +140,15 @@ def run_c01() -> dict:
         "chapter": "C01",
         "evidence": "Local calculation (toy BPE + next-token probabilities)",
         "pn_2841_hex_bytes": hex_bytes,
-        "bpe_rules": [{"rank": i + 1, "pair": list(p), "count": c, "new_id": nid} for i, (p, c, nid) in enumerate(rules)],
+        "bpe_rules": [
+            {"rank": i + 1, "pair": list(p), "count": c, "new_id": nid} for i, (p, c, nid) in enumerate(rules)
+        ],
         "pn_2841_ids": pn_ids,
         "xpn_3_ids": xpn_ids,
         "unicode_ma_bytes": {"nfc": ma_nfc, "nfd": ma_nfd},
-        "o200k_base": o200k_counts,
+        **counts,
+        "token_logs": logs,
+        "tiktoken_version": tiktoken.__version__,
         "next_token": {
             "open_a": [round(x, 6) for x in p_step1],
             "open_a_carrier": [round(x, 6) for x in p_carrier],
@@ -149,15 +165,13 @@ def run_c01() -> dict:
     print(f"Unicode 'Mã' bytes      : NFC={ma_nfc} | NFD={ma_nfd}")
     print(f"Step 1 (Open a)         : carrier={p_step1[0]:.2f}, ticket={p_step1[1]:.2f}")
     print(f"Loss (-ln p_trace)      : carrier={loss_carrier:.6f} | ticket={loss_ticket:.6f}")
-    if "note" not in o200k_counts:
-        print(f"o200k_base counts       : {o200k_counts}")
-    else:
-        print("o200k_base counts       : (skipped — install tiktoken==0.12.0 to measure)")
+    for name, rows in logs.items():
+        print(name, json.dumps(rows))
     return result
 
 
 # ==============================================================================
-# C02 — TRANSFORMER TRACE, ATTENTION INTERVENTIONS & COSINE RETRIEVAL
+# C02 - TRANSFORMER TRACE, ATTENTION INTERVENTIONS & COSINE RETRIEVAL
 # ==============================================================================
 def layer_norm(row: list[float]) -> list[float]:
     mean = sum(row) / len(row)
@@ -167,7 +181,7 @@ def layer_norm(row: list[float]) -> list[float]:
 
 
 def gelu_tanh(x: float) -> float:
-    return 0.5 * x * (1.0 + math.tanh(math.sqrt(2.0 / math.pi) * (x + 0.044715 * (x ** 3))))
+    return 0.5 * x * (1.0 + math.tanh(math.sqrt(2.0 / math.pi) * (x + 0.044715 * (x**3))))
 
 
 def dot(a: list[float], b: list[float]) -> float:
@@ -182,17 +196,17 @@ def run_c02() -> dict:
     # Exact C02 toy embeddings (6 tokens: tracking=0, scan=1, delivered=2, buyer=3, trace=4, claim=5)
     vocab_names = ["tracking", "scan", "delivered", "buyer", "trace", "claim"]
     vocab = [
-        [1.0, -1.0, 0.0, -1.0],   # 0: tracking
-        [0.0, 1.0, -1.0, -1.0],   # 1: scan
-        [1.0, -1.0, -1.0, 0.0],   # 2: delivered
-        [-2.0, 1.0, -1.0, 1.0],   # 3: buyer
-        [0.0, 0.0, -1.0, 1.0],    # 4: trace
-        [-1.0, 0.0, 1.0, 0.0],    # 5: claim
+        [1.0, -1.0, 0.0, -1.0],  # 0: tracking
+        [0.0, 1.0, -1.0, -1.0],  # 1: scan
+        [1.0, -1.0, -1.0, 0.0],  # 2: delivered
+        [-2.0, 1.0, -1.0, 1.0],  # 3: buyer
+        [0.0, 0.0, -1.0, 1.0],  # 4: trace
+        [-1.0, 0.0, 1.0, 0.0],  # 5: claim
     ]
     pos_emb = [
-        [0.0, 0.0, 1.0, 0.0],     # pos 1 -> tracking becomes (1, -1, 1, -1)
-        [1.0, 0.0, 0.0, 0.0],     # pos 2 -> scan becomes (1, 1, -1, -1); buyer becomes (-1, 1, -1, 1)
-        [0.0, 0.0, 0.0, 1.0],     # pos 3 -> delivered becomes (1, -1, -1, 1)
+        [0.0, 0.0, 1.0, 0.0],  # pos 1 -> tracking becomes (1, -1, 1, -1)
+        [1.0, 0.0, 0.0, 0.0],  # pos 2 -> scan becomes (1, 1, -1, -1); buyer becomes (-1, 1, -1, 1)
+        [0.0, 0.0, 0.0, 1.0],  # pos 3 -> delivered becomes (1, -1, -1, 1)
     ]
 
     # Hand-set MLP: selects coordinates 1 & 3 (indices 0 & 2), applies tanh-GELU, maps back into coords 2 & 4
@@ -240,7 +254,7 @@ def run_c02() -> dict:
 
     # Worked sequence [0, 1, 2] ("tracking", "scan", "delivered")
     main_run = trace_row3([0, 1, 2])
-    # Alt trace [0, 3, 2] ("tracking", "buyer", "delivered") — C02 boundary check
+    # Alt trace [0, 3, 2] ("tracking", "buyer", "delivered") - C02 boundary check
     alt_run = trace_row3([0, 3, 2])
 
     # Zero-attention ablation (no attention update): R1_ablate = X3 = (1, -1, -1, 1)
@@ -325,9 +339,13 @@ def run_c02() -> dict:
     print(f"LN2 (row 3)             : {result['LN2']}")
     print(f"LN3 (row 3)             : {result['LN3']}")
     print(f"Last-row logits         : {result['last_row_logits']} (top={result['top_token']})")
-    print(f"Alt trace (buyer@pos2)  : value_mix={result['alt_trace']['value_mix']} (top={result['alt_trace']['top_token']})")
+    print(
+        f"Alt trace (buyer@pos2)  : value_mix={result['alt_trace']['value_mix']} (top={result['alt_trace']['top_token']})"
+    )
     print(f"Full-block trace logit  : {result['LN3_full_trace_logit']:.6f}")
-    print(f"Zero-attn ablation MLP  : {result['mlp_ablate_update']} -> trace logit={result['LN3_ablate_trace_logit']:.6f}")
+    print(
+        f"Zero-attn ablation MLP  : {result['mlp_ablate_update']} -> trace logit={result['LN3_ablate_trace_logit']:.6f}"
+    )
     print(f"Interventions mix       : base={int_base[1]}, swap={int_swap[1]}, flip={int_flip[1]}")
     print(f"Cosine retrieval        : r6={cos_r6:.6f}, river={cos_river:.6f}, r7={cos_r7:.6f}")
     print(f"Cosine transfer         : r7={cos_r7_alt:.6f}, r8={cos_r8_alt:.6f}")
@@ -335,14 +353,113 @@ def run_c02() -> dict:
 
 
 # ==============================================================================
-# C03 — CONTEXT PACKET DIAGNOSTICS, API USAGE PRICING & RETRY COST LEDGER
+# C03 - CONTEXT PACKET DIAGNOSTICS, API USAGE PRICING & RETRY COST LEDGER
 # ==============================================================================
+def validate_usage(u):
+    for value in u.values():
+        if isinstance(value, dict):
+            validate_usage(value)
+        elif type(value) is not int or value < 0:
+            raise ValueError("Usage must contain nonnegative integer counts")
+
+
+def diagnose(example, data):
+    """Exact fixture phrases, not a general natural-language classifier."""
+    import tiktoken
+
+    p = example["packet"]
+    raw = "\n\n".join(p[k] for k in ("instruction", "rule", "history", "question"))
+    tokens = len(tiktoken.get_encoding("o200k_base").encode(raw))
+    budget = data["budget"]
+    planned = tokens + budget["reserve"] + budget["margin"]
+    fits = planned <= budget["capacity"] and budget["reserve"] <= budget["output_cap"]
+    case = example["case"]
+    facts = data["tickets"][case]
+    h = p["history"]
+    observations = set(h.replace(".\n", ". ").replace("\n", ". ").rstrip(".").split(". "))
+    photo_vals = {
+        obs.split(":", 1)[1].strip()
+        for obs in observations
+        if obs.startswith(("Photo:", "Photo status:"))
+    }
+    photo_conflict = len(photo_vals) > 1 or (bool(photo_vals) and photo_vals != {facts["photo"]})
+    checks = {
+        "id": bool({f"Order reference {case}", f"Case: {case}"} & observations),
+        "tracking": bool(
+            {"Tracking says " + facts["tracking"], "Tracking: " + facts["tracking"]} & observations
+        ),
+        "buyer": bool(
+            {"Buyer reports " + facts["buyer"].replace("_", " "), "Buyer: " + facts["buyer"]} & observations
+        ),
+        "photo": bool({"Photo: " + facts["photo"], "Photo status: " + facts["photo"]} & observations)
+        and not photo_conflict,
+        "rule": p["rule"] == data["reference_rule"],
+        "instruction": bool(p["instruction"].strip() and p["question"].strip()),
+    }
+    complete = all(checks.values())
+    grade = None
+    if not fits:
+        finding = "Over plan"
+    elif photo_conflict:
+        finding = "Conflicting photo fact"
+    elif not complete:
+        finding = "Restore ID" if not checks["id"] else "Restore r7" if not checks["rule"] else "Restore fact"
+    else:
+        try:
+            reply = json.loads(example["reply"])
+        except (ValueError, TypeError):
+            reply = None
+        if (
+            not isinstance(reply, dict)
+            or set(reply) != {"case", "action", "evidence"}
+            or not isinstance(reply["evidence"], dict)
+        ):
+            finding = "Format"
+        elif reply["case"] != case:
+            finding = "Wrong ID"
+        elif reply["action"] != "open_carrier_trace":
+            finding = "Wrong action"
+        elif reply["evidence"] != facts:
+            finding = (
+                "Claims photo"
+                if reply["evidence"].get("photo") == "present" and facts["photo"] == "none"
+                else "Wrong evidence"
+            )
+        else:
+            finding = "Replay passes"
+        grade = finding == "Replay passes"
+    return {
+        **example,
+        "raw_request": raw,
+        "input_tokens": tokens,
+        "plan_tokens": planned,
+        "capacity_pass": fits,
+        "checks": checks,
+        "packet_pass": complete,
+        "reply_pass": grade,
+        "finding": finding,
+        "grade": "Pass" if grade else finding if complete and fits else "Packet",
+    }
+
+
 def price_responses(u: dict, rates: dict) -> float:
+    validate_usage(u)
     det = u["input_tokens_details"]
+    if det["cache_write_tokens"] != det["cache_write_short_tokens"] + det["cache_write_long_tokens"]:
+        raise ValueError("Responses cache writes do not reconcile")
+    if det["cached_tokens"] + det["cache_write_tokens"] > u["input_tokens"]:
+        raise ValueError("Cached tokens exceed input")
+    if u["total_tokens"] != u["input_tokens"] + u["output_tokens"]:
+        raise ValueError("Responses token total does not reconcile")
     out_det = u["output_tokens_details"]
     if out_det["reasoning_tokens"] > u["output_tokens"]:
         raise ValueError("Malformed Responses usage: reasoning_tokens exceeds output_tokens")
-    ordinary = u["input_tokens"] - det["cached_tokens"] - det["cache_write_short_tokens"] - det["cache_write_long_tokens"]
+    ordinary = (
+        u["input_tokens"]
+        - det["cached_tokens"]
+        - det["cache_write_short_tokens"]
+        - det["cache_write_long_tokens"]
+    )
     return (
         ordinary * rates["ordinary_input"]
         + det["cached_tokens"] * rates["cache_read"]
@@ -353,12 +470,22 @@ def price_responses(u: dict, rates: dict) -> float:
 
 
 def price_messages(u: dict, rates: dict) -> float:
+    validate_usage(u)
+    writes = u["cache_creation"]
+    if u["cache_creation_input_tokens"] != writes["short"] + writes["long"]:
+        raise ValueError("Messages cache writes do not reconcile")
+    if u["total_tokens"] != sum(
+        u[k]
+        for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")
+    ):
+        raise ValueError("Messages token total does not reconcile")
     if u["thinking_tokens"] > u["output_tokens"]:
         raise ValueError("Malformed Messages usage: thinking_tokens exceeds output_tokens")
     return (
         u["input_tokens"] * rates["ordinary_input"]
         + u["cache_read_input_tokens"] * rates["cache_read"]
-        + u["cache_creation_input_tokens"] * rates["short_write"]
+        + writes["short"] * rates["short_write"]
+        + writes["long"] * rates["long_write"]
         + u["output_tokens"] * rates["output"]
     ) / 1_000_000.0
 
@@ -383,8 +510,8 @@ def summarize_lane(attempts: list[dict], rates: dict) -> dict:
     }
 
 
-def run_c03(write_report: bool = True) -> dict:
-    data = json.loads((FIXTURES / "usage.json").read_text(encoding="utf-8"))
+def run_c03(write_report: bool = True, data=None) -> dict:
+    data = data if data is not None else json.loads((FIXTURES / "usage.json").read_text(encoding="utf-8"))
     rates = data["rate_card_usd_per_1m"]
     shapes = data["provider_usage_shapes"]
 
@@ -406,13 +533,37 @@ def run_c03(write_report: bool = True) -> dict:
     except ValueError:
         malformed_rejected += 1
 
-    base_sum = summarize_lane(data["attempt_ledger"]["baseline"], rates)
-    rew_sum = summarize_lane(data["attempt_ledger"]["rewrite"], rates)
+    packets = [diagnose(row, data) for row in data["examples"]]
+    for row in packets:
+        print(row["request"], row["input_tokens"], row["plan_tokens"], row["finding"])
+    ledger = {
+        lane: [diagnose(a, data) for a in attempts] for lane, attempts in data["attempt_ledger"].items()
+    }
+    base_sum, rew_sum = (summarize_lane(ledger[lane], rates) for lane in ("baseline", "rewrite"))
+    paired = []
+    from copy import deepcopy
+
+    for first in (True, False):
+        sample = deepcopy(data["examples"][2])
+        history = sample["packet"]["history"]
+        note = "Address was updated earlier."
+        sample["packet"]["history"] = "\n".join([history, note] if first else [note, history])
+        paired.append(diagnose(sample, data))
+        paired[-1]["evidence_offset"] = paired[-1]["raw_request"].find(history)
 
     result = {
         "chapter": "C03",
         "evidence": data["evidence_class"],
-        "packets": data["packet_diagnostics"],
+        "packets": packets,
+        "position_pair": paired,
+        "attempts": ledger,
+        "encoder": "o200k_base",
+        "budget": data["budget"],
+        "tickets": data["tickets"],
+        "reference_rule": data["reference_rule"],
+        "rate_card_usd_per_1m": rates,
+        "provider_usage_shapes": shapes,
+        "usage_note": data["usage_note"],
         "provider_pricing_usd": {
             "openai_responses": round(resp_usd, 5),
             "anthropic_messages": round(msg_usd, 5),
@@ -423,25 +574,34 @@ def run_c03(write_report: bool = True) -> dict:
 
     if write_report:
         out_path = HERE / "c03-report.json"
-        out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        out_path.write_text(
+            json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
 
     print("=== C03 · What fits in the context window? ===")
-    print(f"OpenAI Responses est.   : ${resp_usd:.5f} | Anthropic Messages est.: ${msg_usd:.5f} (malformed rejected: {malformed_rejected}/2)")
-    print(f"Baseline (field record) : total=${base_sum['total_usd']:.5f} | {base_sum['unique_accepted']}/3 accepted | ${base_sum['cost_per_accepted_ticket']:.5f}/accepted")
-    print(f"Rewrite  (compact)      : total=${rew_sum['total_usd']:.5f} | {rew_sum['unique_accepted']}/3 accepted | ${rew_sum['cost_per_accepted_ticket']:.5f}/accepted")
+    print(
+        f"OpenAI Responses est.   : ${resp_usd:.5f} | Anthropic Messages est.: ${msg_usd:.5f} (malformed rejected: {malformed_rejected}/2)"
+    )
+    for lane, summary in result["lanes"].items():
+        print(lane, summary)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Part I Local Labs (C01-C03)")
     parser.add_argument("target", choices=("c01", "c02", "c03", "all"))
+    parser.add_argument("--replay", type=Path)
     args = parser.parse_args(argv)
-    if args.target in ("c01", "all"):
-        run_c01()
-    if args.target in ("c02", "all"):
-        run_c02()
-    if args.target in ("c03", "all"):
-        run_c03()
+    results = {}
+    for name, run in (("c01", run_c01), ("c02", run_c02), ("c03", run_c03)):
+        if args.target in (name, "all"):
+            results[name] = run(write_report=args.replay is None) if name == "c03" else run()
+    if args.replay:
+        args.replay.write_text(
+            json.dumps({"part": "part-01", "results": results}, indent=2, sort_keys=True) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
     return 0
 
 

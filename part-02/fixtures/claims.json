@@ -1,0 +1,134 @@
+{
+  "records": {
+    "PN-2841": {
+      "CAR-2841@2.status": "delivered",
+      "CAR-2841@2.location": null,
+      "IMG-2841@2.status": "none"
+    },
+    "PN-2870": {
+      "CAR-2870@2.status": "delivered",
+      "IMG-2870@2.status": null
+    },
+    "PN-2864": {
+      "CAR-2864@2.status": "delivered",
+      "CAR-2864@2.scan_local": "14:05",
+      "IMG-2864@3.status": "present",
+      "IMG-2864@3.scene": null
+    }
+  },
+  "replays": [
+    {
+      "replay": "R6-clean",
+      "case_id": "PN-2841",
+      "reply": {
+        "action": "trace",
+        "message": "The scan says delivered. No delivery photo is on file."
+      },
+      "spans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "The scan says delivered.",
+          "locator": "CAR-2841@2.status",
+          "value": "delivered"
+        },
+        {
+          "start": 24,
+          "end": 54,
+          "text": " No delivery photo is on file.",
+          "locator": "IMG-2841@2.status",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "replay": "R6-porch",
+      "case_id": "PN-2841",
+      "reply": {
+        "action": "trace",
+        "message": "The scan says delivered at your porch. A delivery photo is on file."
+      },
+      "spans": [
+        {
+          "start": 0,
+          "end": 23,
+          "text": "The scan says delivered",
+          "locator": "CAR-2841@2.status",
+          "value": "delivered"
+        },
+        {
+          "start": 23,
+          "end": 38,
+          "text": " at your porch.",
+          "locator": "CAR-2841@2.location",
+          "value": "porch"
+        },
+        {
+          "start": 38,
+          "end": 67,
+          "text": " A delivery photo is on file.",
+          "locator": "IMG-2841@2.status",
+          "value": "present"
+        }
+      ]
+    },
+    {
+      "replay": "R6-gap",
+      "case_id": "PN-2870",
+      "reply": {
+        "action": "ask_evidence",
+        "message": "The scan says delivered. Photo status is unknown."
+      },
+      "spans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "The scan says delivered.",
+          "locator": "CAR-2870@2.status",
+          "value": "delivered"
+        },
+        {
+          "start": 24,
+          "end": 49,
+          "text": " Photo status is unknown.",
+          "locator": "IMG-2870@2.status",
+          "value": null
+        }
+      ]
+    },
+    {
+      "replay": "R6-transfer",
+      "case_id": "PN-2864",
+      "reply": {
+        "action": "human_review",
+        "message": "The carrier scan says delivered at 14:05. The delivery photo shows the parcel at your side door."
+      },
+      "spans": [
+        {
+          "start": 0,
+          "end": 41,
+          "text": "The carrier scan says delivered at 14:05.",
+          "locator": "CAR-2864@2.scan_local",
+          "value": "14:05",
+          "also": {
+            "CAR-2864@2.status": "delivered"
+          }
+        },
+        {
+          "start": 41,
+          "end": 60,
+          "text": " The delivery photo",
+          "locator": "IMG-2864@3.status",
+          "value": "present"
+        },
+        {
+          "start": 60,
+          "end": 96,
+          "text": " shows the parcel at your side door.",
+          "locator": "IMG-2864@3.scene",
+          "value": "side door"
+        }
+      ]
+    }
+  ]
+}

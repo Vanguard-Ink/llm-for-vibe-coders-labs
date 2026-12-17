@@ -1,6 +1,9 @@
 .venv/
 __pycache__/
+.pytest_cache/
 *.pyc
+*.tmp
+*.temp
 /part-01/c03-report.json
 /part-02/*.json
 /part-03/*.json

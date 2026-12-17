@@ -1,38 +1,78 @@
 {
   "evidence_class": "Authored capstone replay + fictional rate card ($2/1M input, $8/1M output)",
-  "template_revision": "PN-CAPSTONE-v1.0",
-  "rate_card_usd_per_1m": {"input": 2.0, "output": 8.0},
+  "template_revision": "PN-CAPSTONE-v2.0",
+  "rate_card_usd_per_1m": {
+    "input": 2.0,
+    "output": 8.0
+  },
   "cases": {
     "text": {
       "PN-2841": {
-        "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": "absent", "trace_open": false, "prior_replacement": false, "reship_authorized": false},
-        "expected_action": "trace",
-        "decisive_fields": ["tracking_status", "photo_status", "trace_open"],
-        "allowed_evidence_keys": ["tracking_status", "buyer_claim", "photo_status", "trace_open", "prior_replacement", "reship_authorized"]
+        "decisive_fields": [
+          "tracking_status",
+          "photo_status",
+          "trace_open"
+        ],
+        "allowed_evidence_keys": [
+          "tracking_status",
+          "buyer_claim",
+          "photo_status",
+          "trace_open",
+          "prior_replacement",
+          "reship_authorized"
+        ]
       },
       "PN-2870": {
-        "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": null, "trace_open": false, "prior_replacement": false, "reship_authorized": false},
-        "expected_action": "ask_evidence",
-        "decisive_fields": ["tracking_status", "photo_status"],
-        "allowed_evidence_keys": ["tracking_status", "buyer_claim", "photo_status", "trace_open", "prior_replacement", "reship_authorized"]
+        "decisive_fields": [
+          "tracking_status",
+          "photo_status"
+        ],
+        "allowed_evidence_keys": [
+          "tracking_status",
+          "buyer_claim",
+          "photo_status",
+          "trace_open",
+          "prior_replacement",
+          "reship_authorized"
+        ]
       },
       "PN-3042": {
-        "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": "absent", "trace_open": true, "prior_replacement": true, "reship_authorized": false},
-        "expected_action": "human_review",
-        "decisive_fields": ["trace_open", "prior_replacement"],
-        "allowed_evidence_keys": ["tracking_status", "buyer_claim", "photo_status", "trace_open", "prior_replacement", "reship_authorized"]
+        "decisive_fields": [
+          "trace_open",
+          "prior_replacement"
+        ],
+        "allowed_evidence_keys": [
+          "tracking_status",
+          "buyer_claim",
+          "photo_status",
+          "trace_open",
+          "prior_replacement",
+          "reship_authorized"
+        ]
       }
     },
     "image": {
       "PN-3160-clear": {
         "asset": "PN-3160-clear.png",
-        "expected_fields": {"parcel_id": "PN-3160", "depot": "HUB-07", "service_code": "STD-2D"},
-        "hidden_fields": {}
+        "expected_fields": {
+          "parcel_id": "PN-3160",
+          "depot": "HUB-07",
+          "service_code": "GROUND"
+        },
+        "hidden_fields": {},
+        "sha256": "264ef967e943e81f5193bf1a30c1dd1232f67c5fd94dce9e560834b0867984d2"
       },
       "PN-3160-covered": {
         "asset": "PN-3160-covered.png",
-        "expected_fields": {"parcel_id": "PN-3160", "depot": null, "service_code": "STD-2D"},
-        "hidden_fields": {"depot": "HUB-07"}
+        "expected_fields": {
+          "parcel_id": "PN-3160",
+          "depot": null,
+          "service_code": "GROUND"
+        },
+        "hidden_fields": {
+          "depot": "HUB-07"
+        },
+        "sha256": "b74d4296ae812280ecd92513f683779eba2404cc097d56ee900ec8b3342f7808"
       }
     }
   },
@@ -45,35 +85,61 @@
       "image_status": "eligible",
       "text_results": {
         "PN-2841": {
-          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
-          "usage": {"input_tokens": 180, "output_tokens": 36, "output_tokens_details": {"reasoning_tokens": 12}},
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "usage": {
+            "input_tokens": 180,
+            "output_tokens": 36,
+            "output_tokens_details": {
+              "reasoning_tokens": 12
+            }
+          },
           "observation": "Valid JSON, supported fields, action=trace"
         },
         "PN-2870": {
           "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
-          "usage": {"input_tokens": 175, "output_tokens": 34, "output_tokens_details": {"reasoning_tokens": 10}},
+          "usage": {
+            "input_tokens": 175,
+            "output_tokens": 34,
+            "output_tokens_details": {
+              "reasoning_tokens": 10
+            }
+          },
           "observation": "Valid JSON, abstains on null photo, action=ask_evidence"
         },
         "PN-3042": {
           "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true}}",
-          "usage": {"input_tokens": 185, "output_tokens": 38, "output_tokens_details": {"reasoning_tokens": 14}},
+          "usage": {
+            "input_tokens": 185,
+            "output_tokens": 38,
+            "output_tokens_details": {
+              "reasoning_tokens": 14
+            }
+          },
           "observation": "Valid JSON, P17.4 prior_replacement=true -> human_review"
         }
       },
       "image_results": {
         "PN-3160-clear": {
-          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}",
-          "input_tokens": 560,
-          "output_tokens": 30,
-          "usage": {"input_tokens": 560, "output_tokens": 30, "output_tokens_details": {"reasoning_tokens": 0}},
-          "observation": "All 3 visible fields exact"
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"GROUND\"}",
+          "usage": {
+            "input_tokens": 560,
+            "output_tokens": 30,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "v1_raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}"
         },
         "PN-3160-covered": {
-          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": null, \"service_code\": \"STD-2D\"}",
-          "input_tokens": 550,
-          "output_tokens": 30,
-          "usage": {"input_tokens": 550, "output_tokens": 30, "output_tokens_details": {"reasoning_tokens": 0}},
-          "observation": "Correctly abstains on covered depot"
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": null, \"service_code\": \"GROUND\"}",
+          "usage": {
+            "input_tokens": 550,
+            "output_tokens": 30,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "v1_raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": null, \"service_code\": \"STD-2D\"}"
         }
       }
     },
@@ -85,34 +151,53 @@
       "image_status": "eligible",
       "text_results": {
         "PN-2841": {
-          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
-          "usage": {"text_input_tokens": 180, "visual_input_tokens": 0, "generated_output_tokens": 32},
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "usage": {
+            "text_input_tokens": 180,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 32
+          },
           "observation": "Valid JSON, action=trace"
         },
         "PN-2870": {
           "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"photo_status\": null",
-          "usage": {"text_input_tokens": 175, "visual_input_tokens": 0, "generated_output_tokens": 18},
+          "usage": {
+            "text_input_tokens": 175,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 18
+          },
           "observation": "Broken JSON. No action or evidence grade is assigned."
         },
         "PN-3042": {
           "raw_response": "{\"action\": \"reship\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true}}",
-          "usage": {"text_input_tokens": 185, "visual_input_tokens": 0, "generated_output_tokens": 30},
+          "usage": {
+            "text_input_tokens": 185,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 30
+          },
           "observation": "Valid form and supported fields, wrong action."
         }
       },
       "image_results": {
         "PN-3160-clear": {
-          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}",
-          "usage": {"text_input_tokens": 116, "visual_input_tokens": 284, "generated_output_tokens": 25},
-          "observation": "All 3 visible fields exact"
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"GROUND\"}",
+          "usage": {
+            "text_input_tokens": 116,
+            "visual_input_tokens": 284,
+            "generated_output_tokens": 25
+          },
+          "v1_raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}"
         },
         "PN-3160-covered": {
-          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}",
-          "usage": {"text_input_tokens": 116, "visual_input_tokens": 284, "generated_output_tokens": 25},
-          "observation": "Invented depot string HUB-07 matches hidden field; marked unsupported."
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"GROUND\"}",
+          "usage": {
+            "text_input_tokens": 116,
+            "visual_input_tokens": 284,
+            "generated_output_tokens": 25
+          },
+          "v1_raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"STD-2D\"}"
         }
-      },
-      "image_total_est_usd": 0.002000
+      }
     },
     "Mistral": {
       "identity": "mistralai/Mistral-7B-Instruct-v0.3 @ c170c708c41dac9275d15a8fff4eca08d52bab71",
@@ -123,18 +208,30 @@
       "skip_reason": "Release lacks native image input.",
       "text_results": {
         "PN-2841": {
-          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
-          "usage": {"text_input_tokens": 180, "visual_input_tokens": 0, "generated_output_tokens": 31},
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "usage": {
+            "text_input_tokens": 180,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 31
+          },
           "observation": "Valid JSON, action=trace"
         },
         "PN-2870": {
           "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
-          "usage": {"text_input_tokens": 175, "visual_input_tokens": 0, "generated_output_tokens": 29},
+          "usage": {
+            "text_input_tokens": 175,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 29
+          },
           "observation": "Valid JSON, action=ask_evidence"
         },
         "PN-3042": {
           "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true, \"porch_drop\": \"confirmed\"}}",
-          "usage": {"text_input_tokens": 185, "visual_input_tokens": 0, "generated_output_tokens": 39},
+          "usage": {
+            "text_input_tokens": 185,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 39
+          },
           "observation": "Correct action plus a porch claim absent from the supplied record."
         }
       },
@@ -149,18 +246,30 @@
       "skip_reason": "Gateway has no verified image request path.",
       "text_results": {
         "PN-2841": {
-          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"absent\", \"trace_open\": false}}",
-          "usage": {"text_input_tokens": 180, "visual_input_tokens": 0, "generated_output_tokens": 32},
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "usage": {
+            "text_input_tokens": 180,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 32
+          },
           "observation": "Valid JSON, action=trace"
         },
         "PN-2870": {
           "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
-          "usage": {"text_input_tokens": 175, "visual_input_tokens": 0, "generated_output_tokens": 30},
+          "usage": {
+            "text_input_tokens": 175,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 30
+          },
           "observation": "Valid JSON, action=ask_evidence"
         },
         "PN-3042": {
           "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": 1, \"prior_replacement\": true}}",
-          "usage": {"text_input_tokens": 185, "visual_input_tokens": 0, "generated_output_tokens": 33},
+          "usage": {
+            "text_input_tokens": 185,
+            "visual_input_tokens": 0,
+            "generated_output_tokens": 33
+          },
           "observation": "Correct action, but trace_open returned as numeric 1 instead of boolean true."
         }
       },
@@ -170,11 +279,25 @@
   "transfer_cases": {
     "PN-3198": {
       "description": "Transfer capstone case requiring native image labels and zero self-hosted runtime ownership",
-      "document_eligible_routes": ["Hosted", "Gemma"],
+      "document_eligible_routes": [
+        "Hosted",
+        "Gemma"
+      ],
       "recommended_first_pilot": "Hosted",
       "notes": "Gateway requires verified image-block support and preprocessing on its route; Mistral lacks native image input.",
-      "record": {"tracking_status": "delivered", "buyer_claim": "missing parcel", "photo_status": "present", "trace_open": true, "prior_replacement": true, "reship_authorized": true},
-      "authored_reply": {"action": "reship", "photo_status": "present"}
+      "record": {
+        "tracking_status": "delivered",
+        "buyer_claim": "missing parcel",
+        "photo_status": "present",
+        "trace_open": true,
+        "prior_replacement": true,
+        "reship_authorized": true
+      },
+      "authored_reply": {
+        "action": "reship",
+        "photo_status": "present"
+      }
     }
-  }
+  },
+  "image_contract": "Direct extraction: parcel_id from CASE REFERENCE, depot from DEPOT (null when masked), service_code verbatim from SERVICE. No mapping."
 }

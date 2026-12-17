@@ -1,0 +1,82 @@
+{
+  "part": "part-03",
+  "results": {
+    "c10": {
+      "accepted": false,
+      "authored_reply": {
+        "action": "reship",
+        "photo_status": "present"
+      },
+      "case": "PN-3198",
+      "chapter": "C10",
+      "decision_pass": false,
+      "description": "Transfer capstone case requiring native image labels and zero self-hosted runtime ownership",
+      "document_eligible_routes": [
+        "Hosted",
+        "Gemma"
+      ],
+      "evidence": "Authored capstone replay + fictional rate card ($2/1M input, $8/1M output)",
+      "evidence_pass": true,
+      "expected_action": "human_review",
+      "format_pass": true,
+      "matched_rule": "P17.2",
+      "notes": "Gateway requires verified image-block support and preprocessing on its route; Mistral lacks native image input.",
+      "policy_id": "PN-P17",
+      "recommended_first_pilot": "Hosted",
+      "record": {
+        "buyer_claim": "missing parcel",
+        "photo_status": "present",
+        "prior_replacement": true,
+        "reship_authorized": true,
+        "trace_open": true,
+        "tracking_status": "delivered"
+      },
+      "request_log": {
+        "policy": {
+          "allowed_actions": [
+            "trace",
+            "ask_evidence",
+            "human_review",
+            "reship",
+            "monitor_trace"
+          ],
+          "policy_id": "PN-P17",
+          "rules": [
+            {
+              "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+              "id": "P17.1",
+              "on_false": "ask_evidence"
+            },
+            {
+              "check": "Delivery photo on file (photo_status == 'present')",
+              "id": "P17.2",
+              "on_true": "human_review"
+            },
+            {
+              "check": "Carrier trace already open (trace_open == true)",
+              "id": "P17.3",
+              "on_false": "trace"
+            },
+            {
+              "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+              "id": "P17.4",
+              "on_authorized_no_prior": "reship",
+              "on_prior_replacement": "human_review",
+              "on_unauthorized_no_prior": "monitor_trace"
+            }
+          ],
+          "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+        },
+        "template_revision": "PN-CAPSTONE-v2.0",
+        "ticket_fields": {
+          "buyer_claim": "missing parcel",
+          "photo_status": "present",
+          "prior_replacement": true,
+          "reship_authorized": true,
+          "trace_open": true,
+          "tracking_status": "delivered"
+        }
+      }
+    }
+  }
+}

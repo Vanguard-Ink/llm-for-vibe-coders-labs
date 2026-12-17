@@ -1,0 +1,1098 @@
+{
+  "part": "part-01",
+  "results": {
+    "c01": {
+      "bpe_rules": [
+        {
+          "count": 3,
+          "new_id": 256,
+          "pair": [
+            80,
+            78
+          ],
+          "rank": 1
+        },
+        {
+          "count": 3,
+          "new_id": 257,
+          "pair": [
+            256,
+            45
+          ],
+          "rank": 2
+        }
+      ],
+      "chapter": "C01",
+      "cl100k_base": {
+        "Ma_vs_Ma_accent": [
+          5,
+          6
+        ],
+        "delivered_vs_space_delivered": [
+          2,
+          1
+        ],
+        "json_default_vs_compact": [
+          10,
+          9
+        ]
+      },
+      "evidence": "Local calculation (toy BPE + next-token probabilities)",
+      "next_token": {
+        "neg_log_loss_trace_carrier": 0.223144,
+        "neg_log_loss_trace_ticket": 1.386294,
+        "open_a": [
+          0.75,
+          0.25
+        ],
+        "open_a_carrier": [
+          0.8,
+          0.2
+        ],
+        "open_a_ticket": [
+          0.25,
+          0.75
+        ]
+      },
+      "o200k_base": {
+        "Ma_vs_Ma_accent": [
+          5,
+          6
+        ],
+        "delivered_vs_space_delivered": [
+          2,
+          1
+        ],
+        "json_default_vs_compact": [
+          10,
+          9
+        ]
+      },
+      "pn_2841_hex_bytes": "50 4e 2d 32 38 34 31",
+      "pn_2841_ids": [
+        257,
+        50,
+        56,
+        52,
+        49
+      ],
+      "tiktoken_version": "0.12.0",
+      "token_logs": {
+        "cl100k_base": [
+          {
+            "bytes": [
+              "64 65 6c",
+              "69 76 65 72 65 64"
+            ],
+            "count": 2,
+            "ids": [
+              9783,
+              44156
+            ],
+            "text": "delivered"
+          },
+          {
+            "bytes": [
+              "20 64 65 6c 69 76 65 72 65 64"
+            ],
+            "count": 1,
+            "ids": [
+              12886
+            ],
+            "text": " delivered"
+          },
+          {
+            "bytes": [
+              "4d 61",
+              "20 50 4e",
+              "2d",
+              "32 38 34",
+              "31"
+            ],
+            "count": 5,
+            "ids": [
+              30635,
+              63001,
+              12,
+              17058,
+              16
+            ],
+            "text": "Ma PN-2841"
+          },
+          {
+            "bytes": [
+              "4d",
+              "c3 a3",
+              "20 50 4e",
+              "2d",
+              "32 38 34",
+              "31"
+            ],
+            "count": 6,
+            "ids": [
+              44,
+              3282,
+              63001,
+              12,
+              17058,
+              16
+            ],
+            "text": "M\u00e3 PN-2841"
+          },
+          {
+            "bytes": [
+              "7b 22",
+              "63 61 73 65",
+              "5f 69 64",
+              "22 3a",
+              "20 22",
+              "50 4e",
+              "2d",
+              "32 38 34",
+              "31",
+              "22 7d"
+            ],
+            "count": 10,
+            "ids": [
+              5018,
+              5756,
+              851,
+              794,
+              330,
+              18378,
+              12,
+              17058,
+              16,
+              9388
+            ],
+            "text": "{\"case_id\": \"PN-2841\"}"
+          },
+          {
+            "bytes": [
+              "7b 22",
+              "63 61 73 65",
+              "5f 69 64",
+              "22 3a 22",
+              "50 4e",
+              "2d",
+              "32 38 34",
+              "31",
+              "22 7d"
+            ],
+            "count": 9,
+            "ids": [
+              5018,
+              5756,
+              851,
+              3332,
+              18378,
+              12,
+              17058,
+              16,
+              9388
+            ],
+            "text": "{\"case_id\":\"PN-2841\"}"
+          },
+          {
+            "bytes": [
+              "4d",
+              "c3 a3"
+            ],
+            "count": 2,
+            "ids": [
+              44,
+              3282
+            ],
+            "text": "M\u00e3"
+          },
+          {
+            "bytes": [
+              "4d 61",
+              "cc",
+              "83"
+            ],
+            "count": 3,
+            "ids": [
+              30635,
+              136,
+              225
+            ],
+            "text": "Ma\u0303"
+          },
+          {
+            "bytes": [
+              "f0 9f",
+              "93",
+              "a6"
+            ],
+            "count": 3,
+            "ids": [
+              9468,
+              241,
+              99
+            ],
+            "text": "\ud83d\udce6"
+          }
+        ],
+        "o200k_base": [
+          {
+            "bytes": [
+              "64 65 6c",
+              "69 76 65 72 65 64"
+            ],
+            "count": 2,
+            "ids": [
+              9145,
+              62076
+            ],
+            "text": "delivered"
+          },
+          {
+            "bytes": [
+              "20 64 65 6c 69 76 65 72 65 64"
+            ],
+            "count": 1,
+            "ids": [
+              14942
+            ],
+            "text": " delivered"
+          },
+          {
+            "bytes": [
+              "4d 61",
+              "20 50 4e",
+              "2d",
+              "32 38 34",
+              "31"
+            ],
+            "count": 5,
+            "ids": [
+              18639,
+              92990,
+              12,
+              31250,
+              16
+            ],
+            "text": "Ma PN-2841"
+          },
+          {
+            "bytes": [
+              "4d",
+              "c3 a3",
+              "20 50 4e",
+              "2d",
+              "32 38 34",
+              "31"
+            ],
+            "count": 6,
+            "ids": [
+              44,
+              825,
+              92990,
+              12,
+              31250,
+              16
+            ],
+            "text": "M\u00e3 PN-2841"
+          },
+          {
+            "bytes": [
+              "7b 22",
+              "63 61 73 65",
+              "5f 69 64",
+              "22 3a",
+              "20 22",
+              "50 4e",
+              "2d",
+              "32 38 34",
+              "31",
+              "22 7d"
+            ],
+            "count": 10,
+            "ids": [
+              10848,
+              9994,
+              1537,
+              1243,
+              392,
+              14513,
+              12,
+              31250,
+              16,
+              18583
+            ],
+            "text": "{\"case_id\": \"PN-2841\"}"
+          },
+          {
+            "bytes": [
+              "7b 22",
+              "63 61 73 65",
+              "5f 69 64",
+              "22 3a 22",
+              "50 4e",
+              "2d",
+              "32 38 34",
+              "31",
+              "22 7d"
+            ],
+            "count": 9,
+            "ids": [
+              10848,
+              9994,
+              1537,
+              7534,
+              14513,
+              12,
+              31250,
+              16,
+              18583
+            ],
+            "text": "{\"case_id\":\"PN-2841\"}"
+          },
+          {
+            "bytes": [
+              "4d",
+              "c3 a3"
+            ],
+            "count": 2,
+            "ids": [
+              44,
+              825
+            ],
+            "text": "M\u00e3"
+          },
+          {
+            "bytes": [
+              "4d 61",
+              "cc 83"
+            ],
+            "count": 2,
+            "ids": [
+              18639,
+              52279
+            ],
+            "text": "Ma\u0303"
+          },
+          {
+            "bytes": [
+              "f0 9f 93",
+              "a6"
+            ],
+            "count": 2,
+            "ids": [
+              63309,
+              99
+            ],
+            "text": "\ud83d\udce6"
+          }
+        ]
+      },
+      "unicode_ma_bytes": {
+        "nfc": "4d c3 a3",
+        "nfd": "4d 61 cc 83"
+      },
+      "xpn_3_ids": [
+        88,
+        257,
+        51
+      ]
+    },
+    "c02": {
+      "LN2": [
+        0.664566,
+        -1.338408,
+        -0.540571,
+        1.214413
+      ],
+      "LN3": [
+        0.721233,
+        -1.192929,
+        -0.750431,
+        1.222127
+      ],
+      "LN3_ablate_trace_logit": 2.276544,
+      "LN3_full_trace_logit": 1.972559,
+      "R1": [
+        0.373387,
+        -1.909223,
+        -1.0,
+        1.0
+      ],
+      "R2": [
+        0.373387,
+        -1.412948,
+        -1.0,
+        0.840832
+      ],
+      "alt_trace": {
+        "last_row_logits": {
+          "buyer": -0.21355,
+          "claim": -1.227455,
+          "delivered": 2.416485,
+          "scan": -1.844368,
+          "trace": 2.042864,
+          "tracking": 0.373621
+        },
+        "sequence": [
+          "tracking",
+          "buyer",
+          "delivered"
+        ],
+        "top_token": "delivered",
+        "value_mix": [
+          -0.894285,
+          -0.78857
+        ]
+      },
+      "attention_weights": [
+        0.767918,
+        0.186694,
+        0.045388
+      ],
+      "chapter": "C02",
+      "cosine_retrieval": {
+        "ParcelNorth_r6": 1.0,
+        "ParcelNorth_r7": 0.948683,
+        "RiverParcel_r7": 0.980581,
+        "transfer_r7": 0.961524,
+        "transfer_r8": 0.882353
+      },
+      "evidence": "Local calculation (hand-set 1-block GPT-2 pre-norm toy)",
+      "interventions": {
+        "base": {
+          "mix": 5.0,
+          "weights": [
+            0.25,
+            0.75
+          ]
+        },
+        "flip_query": {
+          "mix": 3.0,
+          "weights": [
+            0.75,
+            0.25
+          ]
+        },
+        "masked_future_raw_dot": 1552.118726,
+        "swap_values": {
+          "mix": 3.0,
+          "weights": [
+            0.25,
+            0.75
+          ]
+        }
+      },
+      "last_row_logits": {
+        "buyer": -0.662837,
+        "claim": -1.471664,
+        "delivered": 2.664594,
+        "scan": -1.664626,
+        "trace": 1.972559,
+        "tracking": 0.692035
+      },
+      "mlp_ablate_update": [
+        0.0,
+        0.841192,
+        0.0,
+        -0.158808
+      ],
+      "scaled_scores": [
+        1.414214,
+        0.0,
+        -1.414214
+      ],
+      "top_token": "delivered",
+      "value_mix": [
+        -0.626613,
+        -0.909223
+      ]
+    },
+    "c03": {
+      "attempts": {
+        "baseline": [
+          {
+            "attempt": 1,
+            "cache_read": 2000,
+            "capacity_pass": true,
+            "case": "PN-2841",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Replay passes",
+            "grade": "Pass",
+            "input_tokens": 53,
+            "ordinary": 5000,
+            "output": 1000,
+            "packet": {
+              "history": "Case: PN-2841\nTracking: delivered\nBuyer: no_parcel\nPhoto status: none",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 97,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nCase: PN-2841\nTracking: delivered\nBuyer: no_parcel\nPhoto status: none\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+            "reply_pass": true
+          },
+          {
+            "attempt": 1,
+            "cache_read": 2000,
+            "capacity_pass": true,
+            "case": "PN-2842",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Replay passes",
+            "grade": "Pass",
+            "input_tokens": 53,
+            "ordinary": 4500,
+            "output": 1000,
+            "packet": {
+              "history": "Case: PN-2842\nTracking: delivered\nBuyer: no_parcel\nPhoto status: present",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 97,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nCase: PN-2842\nTracking: delivered\nBuyer: no_parcel\nPhoto status: present\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2842\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"present\"}}",
+            "reply_pass": true
+          },
+          {
+            "attempt": 1,
+            "cache_read": 2000,
+            "capacity_pass": true,
+            "case": "PN-2843",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Replay passes",
+            "grade": "Pass",
+            "input_tokens": 53,
+            "ordinary": 5500,
+            "output": 1000,
+            "packet": {
+              "history": "Case: PN-2843\nTracking: delivered\nBuyer: no_parcel\nPhoto status: unknown",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 97,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nCase: PN-2843\nTracking: delivered\nBuyer: no_parcel\nPhoto status: unknown\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2843\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"unknown\"}}",
+            "reply_pass": true
+          }
+        ],
+        "rewrite": [
+          {
+            "attempt": 1,
+            "cache_read": 1000,
+            "capacity_pass": true,
+            "case": "PN-2841",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": false,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Restore fact",
+            "grade": "Packet",
+            "input_tokens": 47,
+            "ordinary": 2500,
+            "output": 500,
+            "packet": {
+              "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel.",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": false,
+            "plan_tokens": 91,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel.\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+            "reply_pass": null
+          },
+          {
+            "attempt": 1,
+            "cache_read": 1200,
+            "capacity_pass": true,
+            "case": "PN-2842",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Replay passes",
+            "grade": "Pass",
+            "input_tokens": 51,
+            "ordinary": 2300,
+            "output": 550,
+            "packet": {
+              "history": "Order reference PN-2842. Tracking says delivered. Buyer reports no parcel. Photo: present.",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 95,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2842. Tracking says delivered. Buyer reports no parcel. Photo: present.\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2842\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"present\"}}",
+            "reply_pass": true
+          },
+          {
+            "attempt": 1,
+            "cache_read": 1200,
+            "capacity_pass": true,
+            "case": "PN-2843",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Format",
+            "grade": "Format",
+            "input_tokens": 51,
+            "ordinary": 2000,
+            "output": 450,
+            "packet": {
+              "history": "Order reference PN-2843. Tracking says delivered. Buyer reports no parcel. Photo: unknown.",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 95,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2843. Tracking says delivered. Buyer reports no parcel. Photo: unknown.\n\nWhat should support do next?",
+            "reply": "{\"action\":",
+            "reply_pass": false
+          },
+          {
+            "attempt": 2,
+            "cache_read": 1300,
+            "capacity_pass": true,
+            "case": "PN-2841",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Replay passes",
+            "grade": "Pass",
+            "input_tokens": 51,
+            "ordinary": 2400,
+            "output": 900,
+            "packet": {
+              "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 95,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+            "reply_pass": true
+          },
+          {
+            "attempt": 2,
+            "cache_read": 1300,
+            "capacity_pass": true,
+            "case": "PN-2843",
+            "checks": {
+              "buyer": true,
+              "id": true,
+              "instruction": true,
+              "photo": true,
+              "rule": true,
+              "tracking": true
+            },
+            "finding": "Wrong ID",
+            "grade": "Wrong ID",
+            "input_tokens": 51,
+            "ordinary": 2400,
+            "output": 1000,
+            "packet": {
+              "history": "Order reference PN-2843. Tracking says delivered. Buyer reports no parcel. Photo: unknown.",
+              "instruction": "Return the next action as JSON.",
+              "question": "What should support do next?",
+              "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+            },
+            "packet_pass": true,
+            "plan_tokens": 95,
+            "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2843. Tracking says delivered. Buyer reports no parcel. Photo: unknown.\n\nWhat should support do next?",
+            "reply": "{\"case\": \"PN-2842\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"unknown\"}}",
+            "reply_pass": false
+          }
+        ]
+      },
+      "budget": {
+        "capacity": 100,
+        "margin": 12,
+        "output_cap": 32,
+        "reserve": 32
+      },
+      "chapter": "C03",
+      "encoder": "o200k_base",
+      "evidence": "Local count / Replay / Estimate (fictional rate card)",
+      "lanes": {
+        "baseline": {
+          "attempts": 3,
+          "cache_read_usd": 0.003,
+          "cost_per_accepted_ticket": 0.019,
+          "cost_per_attempt": 0.019,
+          "generated_output_usd": 0.024,
+          "ordinary_input_usd": 0.03,
+          "total_usd": 0.057,
+          "unique_accepted": 3
+        },
+        "rewrite": {
+          "attempts": 5,
+          "cache_read_usd": 0.003,
+          "cost_per_accepted_ticket": 0.0267,
+          "cost_per_attempt": 0.01068,
+          "generated_output_usd": 0.0272,
+          "ordinary_input_usd": 0.0232,
+          "total_usd": 0.0534,
+          "unique_accepted": 2
+        }
+      },
+      "packets": [
+        {
+          "capacity_pass": false,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": false,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "finding": "Over plan",
+          "grade": "Packet",
+          "input_tokens": 70,
+          "packet": {
+            "history": "Tracking says delivered. Buyer reports no parcel. Photo: none. The buyer checked the mailroom and spoke to a neighbor. Support checked the address and confirmed the street number before escalating the request.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": false,
+          "plan_tokens": 114,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nTracking says delivered. Buyer reports no parcel. Photo: none. The buyer checked the mailroom and spoke to a neighbor. Support checked the address and confirmed the street number before escalating the request.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": null,
+          "request": "Full conversation"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": false,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "finding": "Restore ID",
+          "grade": "Packet",
+          "input_tokens": 44,
+          "packet": {
+            "history": "Tracking says delivered. Buyer reports no parcel. Photo: none.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": false,
+          "plan_tokens": 88,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nTracking says delivered. Buyer reports no parcel. Photo: none.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": null,
+          "request": "Compact v1"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "finding": "Replay passes",
+          "grade": "Pass",
+          "input_tokens": 51,
+          "packet": {
+            "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": true,
+          "plan_tokens": 95,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": true,
+          "request": "Compact + ID"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "finding": "Replay passes",
+          "grade": "Pass",
+          "input_tokens": 53,
+          "packet": {
+            "history": "Case: PN-2841\nTracking: delivered\nBuyer: no_parcel\nPhoto status: none",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": true,
+          "plan_tokens": 97,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nCase: PN-2841\nTracking: delivered\nBuyer: no_parcel\nPhoto status: none\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": true,
+          "request": "Field record"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": false,
+            "rule": true,
+            "tracking": true
+          },
+          "finding": "Restore fact",
+          "grade": "Packet",
+          "input_tokens": 47,
+          "packet": {
+            "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": false,
+          "plan_tokens": 91,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": null,
+          "request": "Missing photo"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": true,
+            "rule": false,
+            "tracking": true
+          },
+          "finding": "Restore r7",
+          "grade": "Packet",
+          "input_tokens": 51,
+          "packet": {
+            "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r6: For a missing parcel marked delivered, open a replacement order first."
+          },
+          "packet_pass": false,
+          "plan_tokens": 95,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r6: For a missing parcel marked delivered, open a replacement order first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": null,
+          "request": "Wrong rule"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "finding": "Claims photo",
+          "grade": "Claims photo",
+          "input_tokens": 51,
+          "packet": {
+            "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": true,
+          "plan_tokens": 95,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"present\"}}",
+          "reply_pass": false,
+          "request": "Bad reply"
+        }
+      ],
+      "position_pair": [
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "evidence_offset": 117,
+          "finding": "Replay passes",
+          "grade": "Pass",
+          "input_tokens": 56,
+          "packet": {
+            "history": "Order reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\nAddress was updated earlier.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": true,
+          "plan_tokens": 100,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\nAddress was updated earlier.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": true,
+          "request": "Compact + ID"
+        },
+        {
+          "capacity_pass": true,
+          "case": "PN-2841",
+          "checks": {
+            "buyer": true,
+            "id": true,
+            "instruction": true,
+            "photo": true,
+            "rule": true,
+            "tracking": true
+          },
+          "evidence_offset": 146,
+          "finding": "Replay passes",
+          "grade": "Pass",
+          "input_tokens": 56,
+          "packet": {
+            "history": "Address was updated earlier.\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.",
+            "instruction": "Return the next action as JSON.",
+            "question": "What should support do next?",
+            "rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first."
+          },
+          "packet_pass": true,
+          "plan_tokens": 100,
+          "raw_request": "Return the next action as JSON.\n\nParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.\n\nAddress was updated earlier.\nOrder reference PN-2841. Tracking says delivered. Buyer reports no parcel. Photo: none.\n\nWhat should support do next?",
+          "reply": "{\"case\": \"PN-2841\", \"action\": \"open_carrier_trace\", \"evidence\": {\"tracking\": \"delivered\", \"buyer\": \"no_parcel\", \"photo\": \"none\"}}",
+          "reply_pass": true,
+          "request": "Compact + ID"
+        }
+      ],
+      "provider_pricing_usd": {
+        "anthropic_messages": 0.02265,
+        "malformed_controls_rejected": 2,
+        "openai_responses": 0.02315
+      },
+      "provider_usage_shapes": {
+        "anthropic_messages": {
+          "cache_creation": {
+            "long": 0,
+            "short": 1500
+          },
+          "cache_creation_input_tokens": 1500,
+          "cache_read_input_tokens": 3500,
+          "input_tokens": 5000,
+          "output_tokens": 800,
+          "thinking_tokens": 300,
+          "total_tokens": 10800
+        },
+        "openai_responses": {
+          "input_tokens": 10000,
+          "input_tokens_details": {
+            "cache_write_long_tokens": 500,
+            "cache_write_short_tokens": 1000,
+            "cache_write_tokens": 1500,
+            "cached_tokens": 3500
+          },
+          "output_tokens": 800,
+          "output_tokens_details": {
+            "reasoning_tokens": 300
+          },
+          "total_tokens": 10800
+        }
+      },
+      "rate_card_usd_per_1m": {
+        "cache_read": 0.5,
+        "long_write": 4.0,
+        "ordinary_input": 2.0,
+        "output": 8.0,
+        "short_write": 3.0
+      },
+      "reference_rule": "ParcelNorth/r7: For a missing parcel marked delivered, open a carrier trace first.",
+      "tickets": {
+        "PN-2841": {
+          "buyer": "no_parcel",
+          "photo": "none",
+          "tracking": "delivered"
+        },
+        "PN-2842": {
+          "buyer": "no_parcel",
+          "photo": "present",
+          "tracking": "delivered"
+        },
+        "PN-2843": {
+          "buyer": "no_parcel",
+          "photo": "unknown",
+          "tracking": "delivered"
+        }
+      },
+      "usage_note": "Simplified teaching shapes. Messages input_tokens excludes reads and writes. Totals and split writes are local reconciliation fields."
+    }
+  }
+}

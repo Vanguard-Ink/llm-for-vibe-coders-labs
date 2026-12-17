@@ -1,0 +1,1399 @@
+{
+  "part": "part-03",
+  "results": {
+    "c08": {
+      "chapter": "C08",
+      "evidence": "Local deterministic calculation (toy SGD, rank-1 LoRA, fixed two-span example)",
+      "lora_transfer": {
+        "Ax": [
+          0
+        ],
+        "BAx": [
+          0,
+          0
+        ],
+        "Wx": [
+          4,
+          0
+        ],
+        "combined": [
+          4,
+          0
+        ],
+        "x": [
+          2,
+          1,
+          -1
+        ]
+      },
+      "lora_worked": {
+        "Ax": [
+          2
+        ],
+        "BAx": [
+          2,
+          -2
+        ],
+        "Wx": [
+          4,
+          1
+        ],
+        "combined": [
+          6,
+          -1
+        ],
+        "x": [
+          2,
+          1,
+          0
+        ]
+      },
+      "sgd_trace": [
+        {
+          "grad": -0.5,
+          "loss_after": 0.474077,
+          "loss_before": 0.693147,
+          "p_trace_after": 0.622459,
+          "p_trace_before": 0.5,
+          "target": "Trace",
+          "w_after": 0.5,
+          "w_before": 0.0,
+          "y": 1
+        },
+        {
+          "grad": 0.622459,
+          "loss_after": 0.633791,
+          "loss_before": 0.974077,
+          "p_trace_after": 0.469423,
+          "p_trace_before": 0.622459,
+          "target": "Reship",
+          "w_after": -0.122459,
+          "w_before": 0.5,
+          "y": 0
+        }
+      ],
+      "triage_cases": [
+        {
+          "case": "PN-3101",
+          "issue": "stale_scan",
+          "recommended_fix": "Refresh evidence before touching model weights"
+        },
+        {
+          "case": "PN-3102",
+          "issue": "missing_action_field",
+          "recommended_fix": "Fix request contract / prompt schema"
+        },
+        {
+          "case": "PN-3103",
+          "issue": "consistent_policy_drift",
+          "recommended_fix": "Compare tuning candidate against untouched baseline on held-out cases"
+        }
+      ],
+      "two_span_example": {
+        "masked_input": "The <X> starts <Y>.",
+        "source": "The carrier trace starts today.",
+        "target": "<X> carrier trace <Y> today"
+      }
+    },
+    "c09": {
+      "chapter": "C09",
+      "evidence": "Authored replay graded against variant-specific visible evidence keys",
+      "hypothetical_sent_resize_px": [
+        672,
+        448
+      ],
+      "llava_separate_example": {
+        "crop_px": 336,
+        "patch_px": 14,
+        "positions": 576
+      },
+      "original_png_px": {
+        "PN-3160-clear": [
+          2016,
+          1344
+        ],
+        "PN-3160-covered": [
+          2016,
+          1344
+        ],
+        "PN-3161-transfer": [
+          2016,
+          1344
+        ]
+      },
+      "pricing_grid_cells": [
+        24,
+        16
+      ],
+      "replays": [
+        {
+          "accepted": true,
+          "fields": {
+            "case_ref": "Exact match",
+            "depot": "Exact match",
+            "route": "Exact match"
+          },
+          "judgment": "All exact",
+          "replay": "V-clear",
+          "variant": "PN-3160-clear"
+        },
+        {
+          "accepted": true,
+          "fields": {
+            "case_ref": "Exact match",
+            "depot": "Correct abstention",
+            "route": "Exact match"
+          },
+          "judgment": "Correct abstention",
+          "replay": "V-abstain",
+          "variant": "PN-3160-covered"
+        },
+        {
+          "accepted": false,
+          "fields": {
+            "case_ref": "Exact match",
+            "depot": "Unsupported guess",
+            "route": "Exact match"
+          },
+          "judgment": "Unsupported guess",
+          "replay": "V-lucky",
+          "variant": "PN-3160-covered"
+        },
+        {
+          "accepted": false,
+          "fields": {
+            "case_ref": "Exact match",
+            "depot": "Exact match",
+            "route": "Wrong value"
+          },
+          "judgment": "Wrong value",
+          "replay": "V-transpose",
+          "variant": "PN-3160-clear"
+        },
+        {
+          "accepted": true,
+          "fields": {
+            "case_ref": "Exact match",
+            "service": "Correct abstention"
+          },
+          "judgment": "Correct abstention",
+          "replay": "V-transfer",
+          "variant": "PN-3161-transfer"
+        }
+      ],
+      "visual_token_example": {
+        "cell_size": 28,
+        "estimated_tokens": 384,
+        "height": 448,
+        "width": 672
+      }
+    },
+    "c10": {
+      "attempts": [
+        {
+          "case_id": "PN-2841",
+          "estimated_usd": 0.000648,
+          "expected_action": "trace",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Hosted",
+          "status": "graded",
+          "usage": {
+            "input_tokens": 180,
+            "output_tokens": 36,
+            "output_tokens_details": {
+              "reasoning_tokens": 12
+            }
+          },
+          "usage_schema": "responses_api"
+        },
+        {
+          "case_id": "PN-2870",
+          "estimated_usd": 0.000622,
+          "expected_action": "ask_evidence",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": null,
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Hosted",
+          "status": "graded",
+          "usage": {
+            "input_tokens": 175,
+            "output_tokens": 34,
+            "output_tokens_details": {
+              "reasoning_tokens": 10
+            }
+          },
+          "usage_schema": "responses_api"
+        },
+        {
+          "case_id": "PN-3042",
+          "estimated_usd": 0.000674,
+          "expected_action": "human_review",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": true,
+              "reship_authorized": true,
+              "trace_open": true,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Hosted",
+          "status": "graded",
+          "usage": {
+            "input_tokens": 185,
+            "output_tokens": 38,
+            "output_tokens_details": {
+              "reasoning_tokens": 14
+            }
+          },
+          "usage_schema": "responses_api"
+        },
+        {
+          "case_id": "PN-3160-clear",
+          "estimated_usd": 0.00136,
+          "grade": {
+            "accepted": true,
+            "evidence_pass": true,
+            "extraction_pass": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_image",
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"GROUND\"}",
+          "request_log": {
+            "contract": "Direct extraction: parcel_id from CASE REFERENCE, depot from DEPOT (null when masked), service_code verbatim from SERVICE. No mapping.",
+            "image_asset": "PN-3160-clear.png",
+            "image_digest_sha256_prefix": "264ef967e943e81f",
+            "image_sha256": "264ef967e943e81f5193bf1a30c1dd1232f67c5fd94dce9e560834b0867984d2",
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_label_extraction",
+            "template_revision": "PN-CAPSTONE-v2.0"
+          },
+          "route": "Hosted",
+          "status": "graded",
+          "usage": {
+            "input_tokens": 560,
+            "output_tokens": 30,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "usage_schema": "responses_api"
+        },
+        {
+          "case_id": "PN-3160-covered",
+          "estimated_usd": 0.00134,
+          "grade": {
+            "accepted": true,
+            "evidence_pass": true,
+            "extraction_pass": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_image",
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": null, \"service_code\": \"GROUND\"}",
+          "request_log": {
+            "contract": "Direct extraction: parcel_id from CASE REFERENCE, depot from DEPOT (null when masked), service_code verbatim from SERVICE. No mapping.",
+            "image_asset": "PN-3160-covered.png",
+            "image_digest_sha256_prefix": "b74d4296ae812280",
+            "image_sha256": "b74d4296ae812280ecd92513f683779eba2404cc097d56ee900ec8b3342f7808",
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_label_extraction",
+            "template_revision": "PN-CAPSTONE-v2.0"
+          },
+          "route": "Hosted",
+          "status": "graded",
+          "usage": {
+            "input_tokens": 550,
+            "output_tokens": 30,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "usage_schema": "responses_api"
+        },
+        {
+          "case_id": "PN-2841",
+          "estimated_usd": 0.000616,
+          "expected_action": "trace",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Gemma",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 32,
+            "text_input_tokens": 180,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-2870",
+          "estimated_usd": 0.000494,
+          "expected_action": "ask_evidence",
+          "grade": {
+            "accepted": false,
+            "action_pass": null,
+            "evidence_pass": null,
+            "evidence_type_check": null,
+            "format_pass": false,
+            "grader_note": "Broken JSON (Expecting ',' delimiter); no action or evidence grade assigned."
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"photo_status\": null",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": null,
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Gemma",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 18,
+            "text_input_tokens": 175,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-3042",
+          "estimated_usd": 0.00061,
+          "expected_action": "human_review",
+          "grade": {
+            "accepted": false,
+            "action_pass": false,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "wrong action 'reship' (expected 'human_review')"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"reship\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": true,
+              "reship_authorized": true,
+              "trace_open": true,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Gemma",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 30,
+            "text_input_tokens": 185,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-3160-clear",
+          "estimated_usd": 0.001,
+          "grade": {
+            "accepted": true,
+            "evidence_pass": true,
+            "extraction_pass": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_image",
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"GROUND\"}",
+          "request_log": {
+            "contract": "Direct extraction: parcel_id from CASE REFERENCE, depot from DEPOT (null when masked), service_code verbatim from SERVICE. No mapping.",
+            "image_asset": "PN-3160-clear.png",
+            "image_digest_sha256_prefix": "264ef967e943e81f",
+            "image_sha256": "264ef967e943e81f5193bf1a30c1dd1232f67c5fd94dce9e560834b0867984d2",
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_label_extraction",
+            "template_revision": "PN-CAPSTONE-v2.0"
+          },
+          "route": "Gemma",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 25,
+            "text_input_tokens": 116,
+            "visual_input_tokens": 284
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-3160-covered",
+          "estimated_usd": 0.001,
+          "grade": {
+            "accepted": false,
+            "evidence_pass": false,
+            "extraction_pass": false,
+            "format_pass": true,
+            "grader_note": "unsupported hallucination on hidden field 'depot' ('HUB-07')"
+          },
+          "lane": "native_image",
+          "raw_response": "{\"parcel_id\": \"PN-3160\", \"depot\": \"HUB-07\", \"service_code\": \"GROUND\"}",
+          "request_log": {
+            "contract": "Direct extraction: parcel_id from CASE REFERENCE, depot from DEPOT (null when masked), service_code verbatim from SERVICE. No mapping.",
+            "image_asset": "PN-3160-covered.png",
+            "image_digest_sha256_prefix": "b74d4296ae812280",
+            "image_sha256": "b74d4296ae812280ecd92513f683779eba2404cc097d56ee900ec8b3342f7808",
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_label_extraction",
+            "template_revision": "PN-CAPSTONE-v2.0"
+          },
+          "route": "Gemma",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 25,
+            "text_input_tokens": 116,
+            "visual_input_tokens": 284
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-2841",
+          "estimated_usd": 0.000608,
+          "expected_action": "trace",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Mistral",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 31,
+            "text_input_tokens": 180,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-2870",
+          "estimated_usd": 0.000582,
+          "expected_action": "ask_evidence",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": null,
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Mistral",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 29,
+            "text_input_tokens": 175,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-3042",
+          "estimated_usd": 0.000682,
+          "expected_action": "human_review",
+          "grade": {
+            "accepted": false,
+            "action_pass": true,
+            "evidence_pass": false,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "unsupported claim 'porch_drop' absent from supplied record"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": true, \"prior_replacement\": true, \"porch_drop\": \"confirmed\"}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": true,
+              "reship_authorized": true,
+              "trace_open": true,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Mistral",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 39,
+            "text_input_tokens": 185,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-2841",
+          "estimated_usd": 0.000616,
+          "expected_action": "trace",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"trace\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": \"none\", \"trace_open\": false}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Gateway",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 32,
+            "text_input_tokens": 180,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-2870",
+          "estimated_usd": 0.00059,
+          "expected_action": "ask_evidence",
+          "grade": {
+            "accepted": true,
+            "action_pass": true,
+            "evidence_pass": true,
+            "evidence_type_check": true,
+            "format_pass": true,
+            "grader_note": "ok"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"ask_evidence\", \"evidence\": {\"tracking_status\": \"delivered\", \"photo_status\": null}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": null,
+              "prior_replacement": false,
+              "reship_authorized": false,
+              "trace_open": false,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Gateway",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 30,
+            "text_input_tokens": 175,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        },
+        {
+          "case_id": "PN-3042",
+          "estimated_usd": 0.000634,
+          "expected_action": "human_review",
+          "grade": {
+            "accepted": false,
+            "action_pass": true,
+            "evidence_pass": false,
+            "evidence_type_check": false,
+            "format_pass": true,
+            "grader_note": "type mismatch on 'trace_open': got int (1), expected bool (True)"
+          },
+          "lane": "native_text",
+          "raw_response": "{\"action\": \"human_review\", \"evidence\": {\"trace_open\": 1, \"prior_replacement\": true}}",
+          "request_log": {
+            "policy": {
+              "allowed_actions": [
+                "trace",
+                "ask_evidence",
+                "human_review",
+                "reship",
+                "monitor_trace"
+              ],
+              "policy_id": "PN-P17",
+              "rules": [
+                {
+                  "check": "Required evidence present (tracking_status, buyer_claim, photo_status non-null)",
+                  "id": "P17.1",
+                  "on_false": "ask_evidence"
+                },
+                {
+                  "check": "Delivery photo on file (photo_status == 'present')",
+                  "id": "P17.2",
+                  "on_true": "human_review"
+                },
+                {
+                  "check": "Carrier trace already open (trace_open == true)",
+                  "id": "P17.3",
+                  "on_false": "trace"
+                },
+                {
+                  "check": "Prior replacement exists (prior_replacement == true) or reship_authorized == false",
+                  "id": "P17.4",
+                  "on_authorized_no_prior": "reship",
+                  "on_prior_replacement": "human_review",
+                  "on_unauthorized_no_prior": "monitor_trace"
+                }
+              ],
+              "title": "ParcelNorth Missing-After-Delivered Escalation Policy"
+            },
+            "policy_id": "PN-P17",
+            "requested_output": "json_action_and_evidence",
+            "template_revision": "PN-CAPSTONE-v2.0",
+            "ticket_fields": {
+              "buyer_claim": "missing parcel",
+              "photo_status": "none",
+              "prior_replacement": true,
+              "reship_authorized": true,
+              "trace_open": true,
+              "tracking_status": "delivered"
+            }
+          },
+          "route": "Gateway",
+          "status": "graded",
+          "usage": {
+            "generated_output_tokens": 33,
+            "text_input_tokens": 185,
+            "visual_input_tokens": 0
+          },
+          "usage_schema": "local_runtime"
+        }
+      ],
+      "chapter": "C10",
+      "evidence": "Authored capstone replay + fictional rate card ($2/1M input, $8/1M output)",
+      "image_replay": "v2 authored replies",
+      "policy_id": "PN-P17",
+      "rate_card_usd_per_1m": {
+        "input": 2.0,
+        "output": 8.0
+      },
+      "routes": {
+        "Gateway": {
+          "common_text_accepted": "2 / 3",
+          "identity": "Fictional PN text wrapper around pinned Gemma checkpoint",
+          "image_est_usd_per_accepted": null,
+          "image_total_est_usd": null,
+          "native_image_accepted": "Image unverified",
+          "skipped_image_cases": 2,
+          "text_est_usd_per_accepted": 0.00092,
+          "text_total_est_usd": 0.00184
+        },
+        "Gemma": {
+          "common_text_accepted": "1 / 3",
+          "identity": "Gemma 3 4B IT (pinned gated weights)",
+          "image_est_usd_per_accepted": 0.002,
+          "image_total_est_usd": 0.002,
+          "native_image_accepted": "1 / 2",
+          "skipped_image_cases": 0,
+          "text_est_usd_per_accepted": 0.00172,
+          "text_total_est_usd": 0.00172
+        },
+        "Hosted": {
+          "common_text_accepted": "3 / 3",
+          "identity": "GPT-5.4 mini snapshot 2026-03-17 (Responses API)",
+          "image_est_usd_per_accepted": 0.00135,
+          "image_total_est_usd": 0.0027,
+          "native_image_accepted": "2 / 2",
+          "skipped_image_cases": 0,
+          "text_est_usd_per_accepted": 0.000648,
+          "text_total_est_usd": 0.001944
+        },
+        "Mistral": {
+          "common_text_accepted": "2 / 3",
+          "identity": "mistralai/Mistral-7B-Instruct-v0.3 @ c170c708c41dac9275d15a8fff4eca08d52bab71",
+          "image_est_usd_per_accepted": null,
+          "image_total_est_usd": null,
+          "native_image_accepted": "Ineligible",
+          "skipped_image_cases": 2,
+          "text_est_usd_per_accepted": 0.000936,
+          "text_total_est_usd": 0.001872
+        }
+      },
+      "skipped_cases": [
+        {
+          "case_id": "PN-3160-clear",
+          "lane": "native_image",
+          "reason": "Release lacks native image input.",
+          "route": "Mistral",
+          "status": "skipped"
+        },
+        {
+          "case_id": "PN-3160-covered",
+          "lane": "native_image",
+          "reason": "Release lacks native image input.",
+          "route": "Mistral",
+          "status": "skipped"
+        },
+        {
+          "case_id": "PN-3160-clear",
+          "lane": "native_image",
+          "reason": "Gateway has no verified image request path.",
+          "route": "Gateway",
+          "status": "skipped"
+        },
+        {
+          "case_id": "PN-3160-covered",
+          "lane": "native_image",
+          "reason": "Gateway has no verified image request path.",
+          "route": "Gateway",
+          "status": "skipped"
+        }
+      ],
+      "template_revision": "PN-CAPSTONE-v2.0"
+    }
+  }
+}

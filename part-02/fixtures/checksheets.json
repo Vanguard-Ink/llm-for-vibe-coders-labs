@@ -1,0 +1,143 @@
+{
+  "routes": {
+    "answer_only": [
+      {
+        "case": "PN-2841",
+        "proposed": "trace",
+        "input_tokens": 160,
+        "output_tokens": 30
+      },
+      {
+        "case": "PN-3042",
+        "proposed": "reship",
+        "input_tokens": 160,
+        "output_tokens": 30
+      }
+    ],
+    "public_checksheet": [
+      {
+        "case": "PN-2841",
+        "proposed": "trace",
+        "rule_order": [
+          "P17.1",
+          "P17.2",
+          "P17.3"
+        ],
+        "facts": {
+          "tracking_status": "delivered",
+          "buyer_claim": "missing parcel",
+          "photo_status": "none",
+          "trace_open": false
+        },
+        "input_tokens": 184,
+        "output_tokens": 40,
+        "reasoning_tokens": 0
+      },
+      {
+        "case": "PN-3042",
+        "proposed": "human_review",
+        "rule_order": [
+          "P17.1",
+          "P17.2",
+          "P17.3",
+          "P17.4"
+        ],
+        "facts": {
+          "tracking_status": "delivered",
+          "buyer_claim": "missing parcel",
+          "photo_status": "none",
+          "trace_open": true,
+          "prior_replacement": true
+        },
+        "input_tokens": 200,
+        "output_tokens": 80,
+        "reasoning_tokens": 48
+      }
+    ]
+  },
+  "controls": [
+    {
+      "case": "PN-3043",
+      "proposed": "reship",
+      "rule_order": [
+        "P17.1",
+        "P17.2",
+        "P17.3",
+        "P17.4"
+      ],
+      "facts": {
+        "tracking_status": "delivered",
+        "buyer_claim": "missing parcel",
+        "photo_status": "none",
+        "trace_open": true,
+        "prior_replacement": false,
+        "reship_authorized": true
+      },
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "case": "PN-3044",
+      "proposed": "monitor_trace",
+      "rule_order": [
+        "P17.1",
+        "P17.2",
+        "P17.3",
+        "P17.4"
+      ],
+      "facts": {
+        "tracking_status": "delivered",
+        "buyer_claim": "missing parcel",
+        "photo_status": "none",
+        "trace_open": true,
+        "prior_replacement": false,
+        "reship_authorized": false
+      },
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "case": "PN-3043",
+      "proposed": "reship",
+      "rule_order": [
+        "P17.1",
+        "P17.2",
+        "P17.3",
+        "P17.4"
+      ],
+      "facts": {
+        "tracking_status": "delivered",
+        "buyer_claim": "missing parcel",
+        "photo_status": "none",
+        "trace_open": true,
+        "prior_replacement": true,
+        "reship_authorized": true
+      },
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "case": "PN-3042",
+      "proposed": "human_review",
+      "rule_order": [
+        "P17.1",
+        "P17.2",
+        "P17.4",
+        "P17.3"
+      ],
+      "facts": {
+        "tracking_status": "delivered",
+        "buyer_claim": "missing parcel",
+        "photo_status": "none",
+        "trace_open": true,
+        "prior_replacement": true
+      },
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  ]
+}

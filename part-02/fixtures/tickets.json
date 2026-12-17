@@ -1,0 +1,58 @@
+{
+  "PN-2841": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": "none",
+    "trace_open": false,
+    "prior_replacement": false,
+    "reship_authorized": false
+  },
+  "PN-2864": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": "present",
+    "trace_open": false,
+    "prior_replacement": false,
+    "reship_authorized": false
+  },
+  "PN-2870": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": null,
+    "trace_open": false,
+    "prior_replacement": false,
+    "reship_authorized": false
+  },
+  "PN-2912": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": "none",
+    "trace_open": false,
+    "prior_replacement": false,
+    "reship_authorized": true
+  },
+  "PN-3042": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": "none",
+    "trace_open": true,
+    "prior_replacement": true,
+    "reship_authorized": true
+  },
+  "PN-3043": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": "none",
+    "trace_open": true,
+    "prior_replacement": false,
+    "reship_authorized": true
+  },
+  "PN-3044": {
+    "tracking_status": "delivered",
+    "buyer_claim": "missing parcel",
+    "photo_status": "none",
+    "trace_open": true,
+    "prior_replacement": false,
+    "reship_authorized": false
+  }
+}
